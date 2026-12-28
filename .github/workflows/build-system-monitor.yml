@@ -1,0 +1,49 @@
+name: Build RAYAN AFZAR PS5 System Monitor
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-system-monitor.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout manager
+        uses: actions/checkout@v4
+      - name: Build PS5 SDK container
+        run: docker build --pull -t rayan-afzar-ps5-sdk -f Dockerfile.sdk .
+      - name: Build hardware telemetry payload
+        run: |
+          docker run --rm -v "$PWD":/src -w /src rayan-afzar-ps5-sdk bash -lc '
+            git clone --depth 1 https://github.com/Marice/ps5-exporter.git /tmp/ps5-exporter
+            python3 - <<'PY'
+            from pathlib import Path
+            p = Path("/tmp/ps5-exporter/src/http.c")
+            s = p.read_text()
+            old = "HTTP/1.0 %d %s\\r\\nContent-Type: %s\\r\\nContent-Length: %zu\\r\\nConnection: close\\r\\n\\r\\n"
+            new = "HTTP/1.0 %d %s\\r\\nAccess-Control-Allow-Origin: *\\r\\nContent-Type: %s\\r\\nContent-Length: %zu\\r\\nConnection: close\\r\\n\\r\\n"
+            if old not in s: raise SystemExit("Could not safely patch telemetry CORS headers")
+            p.write_text(s.replace(old, new))
+            PY
+            make -C /tmp/ps5-exporter PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+            make -C /tmp/ps5-exporter test
+            test -s /tmp/ps5-exporter/ps5-exporter.elf
+            mkdir -p /src/dist/system-monitor
+            cp /tmp/ps5-exporter/ps5-exporter.elf /src/dist/system-monitor/
+            cp /tmp/ps5-exporter/README.md /src/dist/system-monitor/UPSTREAM-README.md
+            cp /tmp/ps5-exporter/LICENSE /src/dist/system-monitor/LICENSE
+          '
+      - name: Upload system monitor payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAYAN-AFZAR-PS5-System-Monitor
+          path: dist/system-monitor/
+          if-no-files-found: error
+          retention-days: 30
