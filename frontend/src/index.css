@@ -528,3 +528,57 @@ button:focus .animate-marquee,
   font-style: italic;
   color: #e4e4e7;
 }
+
+
+/* ==========================================================================
+   RAYAN AFZAR visual identity — midnight navy / electric cyan
+   Kept CSS-only so the PS5 WebKit frontend remains lightweight.
+   ========================================================================== */
+:root {
+  --color-ps-blue: #19d3e6;
+  --color-ps-blue-glow: rgba(25, 211, 230, 0.30);
+  --color-ps-black: #070d18;
+  --color-ps-surface: #0c1728;
+  --color-ps-card: rgba(17, 31, 51, 0.94);
+  --color-ps-border: rgba(105, 190, 215, 0.17);
+}
+body {
+  background-color: #070d18;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(14, 116, 144, 0.18), transparent 38%),
+    radial-gradient(ellipse at 100% 100%, rgba(30, 64, 175, 0.12), transparent 42%);
+}
+.ps5-bg {
+  background-color: #070d18;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(14, 116, 144, 0.16), transparent 38%),
+    radial-gradient(ellipse at 100% 100%, rgba(30, 64, 175, 0.10), transparent 42%);
+}
+.glass-panel {
+  background: rgba(9, 19, 34, 0.96);
+  border-color: rgba(105, 190, 215, 0.15);
+}
+.glass-card {
+  background: linear-gradient(145deg, rgba(20, 39, 62, 0.96), rgba(11, 23, 40, 0.96));
+  border: 1px solid rgba(105, 190, 215, 0.16);
+  border-radius: 14px;
+}
+.glass-card:hover, .glass-card:focus {
+  background: linear-gradient(145deg, rgba(23, 54, 77, 0.98), rgba(13, 31, 52, 0.98));
+  border-color: rgba(25, 211, 230, 0.72);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24), 0 0 18px rgba(25, 211, 230, 0.10);
+}
+button, input, select, textarea {
+  accent-color: #19d3e6;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #19d3e6;
+  outline-offset: 3px;
+}
+::-webkit-scrollbar-thumb { background: #29445d; }
+::-webkit-scrollbar-thumb:hover { background: #19d3e6; }
+.label-caps { color: #8eb6c8; }
+.markdown-body a { color: #19d3e6; text-decoration-color: rgba(25, 211, 230, 0.42); }
+.markdown-body code { color: #67e8f9; background-color: rgba(25, 211, 230, 0.08); border-color: rgba(25, 211, 230, 0.14); }
+.markdown-body blockquote { border-left-color: #19d3e6; background-color: rgba(25, 211, 230, 0.045); }
+.ps5-robust-spinner { border-left-color: #19d3e6; }
