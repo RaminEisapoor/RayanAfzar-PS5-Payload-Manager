@@ -248,6 +248,40 @@ function App() {
     return () => eventSource.close()
   }, [showLogs])
   const [isOffline, setIsOffline] = useState(false)
+  const [systemMetrics, setSystemMetrics] = useState(null)
+  const [metricsUpdatedAt, setMetricsUpdatedAt] = useState(null)
+  const [metricsOnline, setMetricsOnline] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    const readMetrics = async () => {
+      if (!ip || ip === '0.0.0.0' || isOffline) {
+        if (active) { setMetricsOnline(false); setSystemMetrics(null) }
+        return
+      }
+      try {
+        const response = await fetch('http://' + ip + ':9100/metrics', { cache: 'no-store' })
+        if (!response.ok) throw new Error('Telemetry unavailable')
+        const raw = await response.text()
+        const values = {}, labels = {}
+        raw.split(/\r?\n/).forEach(line => {
+          if (!line || line[0] === '#') return
+          const match = line.match(/^([a-zA-Z0-9_]+)(?:\{([^}]*)\})?\s+([-+0-9.eE]+)$/)
+          if (!match) return
+          const name = match[1], labelText = match[2] || '', value = Number(match[3]), parsed = {}
+          labelText.replace(/([a-zA-Z0-9_]+)="((?:\\\\.|[^"])*)"/g, (_, key, val) => { parsed[key] = val })
+          if (!labels[name]) labels[name] = []
+          labels[name].push({ ...parsed, value })
+          if (!labelText) values[name] = value
+        })
+        if (active) { setSystemMetrics({ values, labels }); setMetricsUpdatedAt(Date.now()); setMetricsOnline(true) }
+      } catch { if (active) setMetricsOnline(false) }
+    }
+    readMetrics()
+    const timer = setInterval(readMetrics, 2000)
+    return () => { active = false; clearInterval(timer) }
+  }, [ip, isOffline])
+
 
   const api = useCallback(async (endpoint, options = {}) => {
     try {
@@ -929,6 +963,32 @@ function App() {
                     <Activity /><span>{t("app.mission.activity", "RECENT ACTIVITY")}</span><strong>{launchHistory.length}</strong>
                   </div>
                 </div>
+                <section className={"ra-telemetry-panel " + (metricsOnline ? "is-live" : "is-unavailable")}>
+                  <div className="ra-telemetry-head"><div><div className="ra-eyebrow"><span className="ra-eyebrow-bars">///</span> {t("app.telemetry.eyebrow", "LIVE HARDWARE TELEMETRY")}</div><h2>{t("app.telemetry.title", "SYSTEM MONITOR")}</h2></div>
+                    <div className={"ra-telemetry-live " + (metricsOnline ? "live" : "")}><i />{metricsOnline ? t("app.telemetry.live", "LIVE · 2 SEC") : t("app.telemetry.waiting", "WAITING FOR MONITOR")}</div></div>
+                  {(() => {
+                    const samples = systemMetrics?.labels?.ps5_temperature_celsius || []
+                    const cpu = samples.find(x => x.sensor === "cpu")?.value
+                    const soc = samples.filter(x => x.sensor?.startsWith("soc")).map(x => x.value)
+                    const hottest = soc.length ? Math.max(...soc) : null
+                    const fan = systemMetrics?.values?.ps5_fan_duty_ratio
+                    const cpuHz = systemMetrics?.values?.ps5_cpu_frequency_hertz
+                    const info = systemMetrics?.labels?.ps5_info?.[0]
+                    const firmware = info?.firmware || info?.system_version
+                    const tempCard = (label, value) => {
+                      const state = value == null ? "unknown" : value >= 85 ? "critical" : value >= 75 ? "warning" : "normal"
+                      const status = state === "critical" ? t("app.telemetry.critical", "CRITICAL") : state === "warning" ? t("app.telemetry.warning", "HIGH") : value == null ? t("app.telemetry.no_data", "NO DATA") : t("app.telemetry.normal", "NORMAL")
+                      return <div className={"ra-temp-card temp-" + state}><div className="ra-temp-top"><span>{label}</span><span className="ra-temp-state">{status}</span></div>
+                        <div className="ra-temp-value">{value == null ? "—" : Math.round(value)}<small>{value == null ? "" : "°C"}</small></div>
+                        <div className="ra-temp-track"><i style={{ width: value == null ? "0%" : Math.max(0, Math.min(100, value)) + "%" }} /></div>
+                        <div className="ra-temp-foot"><span>{t("app.telemetry.cool", "COOL")}</span><span>{t("app.telemetry.hot", "HOT")}</span></div></div>
+                    }
+                    return <><div className="ra-temp-grid">{tempCard(t("app.telemetry.cpu", "CPU TEMPERATURE"), cpu)}{tempCard(t("app.telemetry.soc", "SOC · HOTTEST SENSOR"), hottest)}
+                      <div className="ra-hardware-card"><span>{t("app.telemetry.fan", "FAN DUTY")}</span><strong>{fan == null ? "—" : Math.round(fan * 100)}<small>{fan == null ? "" : "%"}</small></strong><div className="ra-hardware-note">{t("app.telemetry.fan_note", "Cooling system activity")}</div></div>
+                      <div className="ra-hardware-card"><span>{t("app.telemetry.cpu_clock", "CPU FREQUENCY")}</span><strong>{cpuHz == null ? "—" : (cpuHz / 1e9).toFixed(2)}<small>{cpuHz == null ? "" : "GHz"}</small></strong><div className="ra-hardware-note">{t("app.telemetry.firmware", "FIRMWARE")} · {firmware || "—"}</div></div></div>
+                      <div className="ra-telemetry-foot"><span>{metricsOnline ? t("app.telemetry.source_ok", "PS5 HARDWARE SENSOR · VERIFIED") : t("app.telemetry.source_missing", "START THE SYSTEM MONITOR PAYLOAD TO ENABLE LIVE READINGS")}</span><span>{metricsUpdatedAt ? new Date(metricsUpdatedAt).toLocaleTimeString() : "—"}</span></div></>
+                  })()}
+                </section>
                 <div className="ra-section-heading">
                   <div><span className="ra-section-icon"><Package className="w-5 h-5" /></span><div><h2>{t("app.mission.payload_library", "PAYLOAD LIBRARY")}</h2><p>{t("app.mission.library_subtitle", "Your installed tools, ready for deployment")}</p></div></div>
                   <button onClick={() => navigate('storage')} className="ra-outline-action">{t("app.mission.manage_library", "MANAGE LIBRARY")} ↗</button>
