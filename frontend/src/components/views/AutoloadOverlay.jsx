@@ -82,7 +82,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] px-5 md:px-10 py-4 overflow-y-auto custom-scrollbar bg-[radial-gradient(ellipse_at_18%_12%,rgba(255,79,163,0.16),transparent_38%),radial-gradient(ellipse_at_85%_82%,rgba(190,55,190,0.13),transparent_42%),linear-gradient(145deg,#100713_0%,#211027_52%,#100713_100%)]">
+    <div className="fixed inset-0 z-[9999] px-5 md:px-10 py-4 overflow-y-auto custom-scrollbar bg-[radial-gradient(ellipse_at_18%_12%,rgba(102,140,255,0.16),transparent_38%),radial-gradient(ellipse_at_85%_82%,rgba(190,55,190,0.13),transparent_42%),linear-gradient(145deg,#100713_0%,#211027_52%,#100713_100%)]">
       <div className="mx-auto w-full max-w-[1400px] min-h-full flex flex-col justify-center">
         <div className={cn('grid grid-cols-1 gap-8 items-center lg:grid-cols-2', isPS5 ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
           <div className="flex flex-col items-center space-y-6 md:space-y-8 w-full min-w-0 max-w-[560px] justify-self-center">
@@ -91,7 +91,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 {isDone ? `${t('autoload_overlay.done_title_1', 'Autoload')} ${t('autoload_overlay.done_title_2', 'Done')}`
                   : isExecuting ? t('autoload_overlay.executing', 'Executing') : t('autoload_overlay.autoloading', 'Autoloading')}
               </h2>
-              <p className="text-sm md:text-base text-pink-100/55 tracking-wide">
+              <p className="text-sm md:text-base text-indigo-100/55 tracking-wide">
                 {isDone ? (!hasIssues ? t('autoload_overlay.all_loaded', 'All payloads loaded') : null)
                   : isCountdown ? t('autoload_overlay.waiting', 'Waiting for manual abort...') : t('autoload_overlay.loading', 'Loading Payloads...')}
               </p>
@@ -102,18 +102,18 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
               </div>
             ) : (
               <div className="relative h-52 w-52 md:h-72 md:w-72 lg:h-80 lg:w-80 flex items-center justify-center">
-                <div className="absolute inset-[12%] rounded-full bg-pink-400/10 blur-2xl" />
-                <svg viewBox="0 0 224 224" className="absolute inset-0 w-full h-full -rotate-90 drop-shadow-[0_0_16px_rgba(255,79,163,0.24)]" aria-hidden="true">
-                  <defs><linearGradient id="ra-timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#ffd1e8" /><stop offset="48%" stopColor="#ff4fa3" /><stop offset="100%" stopColor="#b84dff" /></linearGradient></defs>
-                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(255,170,215,0.12)" strokeWidth="10" />
-                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(255,79,163,0.10)" strokeWidth="3" strokeDasharray="3 9" />
+                <div className="absolute inset-[12%] rounded-full bg-indigo-400/10 blur-2xl" />
+                <svg viewBox="0 0 224 224" className="absolute inset-0 w-full h-full -rotate-90 drop-shadow-[0_0_16px_rgba(102,140,255,0.24)]" aria-hidden="true">
+                  <defs><linearGradient id="ra-timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#c4b5fd" /><stop offset="48%" stopColor="#668cff" /><stop offset="100%" stopColor="#8b5cf6" /></linearGradient></defs>
+                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(160,180,255,0.12)" strokeWidth="10" />
+                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(102,140,255,0.10)" strokeWidth="3" strokeDasharray="3 9" />
                   <circle cx="112" cy="112" r="99" fill="none" stroke="url(#ra-timer-gradient)" strokeWidth="10" strokeLinecap="round" strokeDasharray="622.04" strokeDashoffset={622.04 - 622.04 * ringProgress} className="transition-[stroke-dashoffset] duration-300 ease-out" />
                 </svg>
-                <div className="relative flex flex-col items-center justify-center rounded-full w-[72%] h-[72%] border border-pink-200/10 bg-[#1b0d20]/85 shadow-[inset_0_0_35px_rgba(255,79,163,0.09),0_0_45px_rgba(255,79,163,0.10)]">
-                  <span className={cn('font-black text-white tabular-nums leading-none tracking-tight drop-shadow-[0_0_18px_rgba(255,79,163,0.28)]', isCountdown ? 'text-7xl lg:text-8xl' : 'text-6xl md:text-7xl lg:text-8xl')}>
+                <div className="relative flex flex-col items-center justify-center rounded-full w-[72%] h-[72%] border border-indigo-200/10 bg-[#111a2e]/85 shadow-[inset_0_0_35px_rgba(102,140,255,0.09),0_0_45px_rgba(102,140,255,0.10)]">
+                  <span className={cn('font-black text-white tabular-nums leading-none tracking-tight drop-shadow-[0_0_18px_rgba(102,140,255,0.28)]', isCountdown ? 'text-7xl lg:text-8xl' : 'text-6xl md:text-7xl lg:text-8xl')}>
                     {isCountdown ? Math.ceil(displayedMs / 1000) : `${Math.round(progress * 100)}%`}
                   </span>
-                  <span className="mt-3 text-[10px] md:text-xs font-bold tracking-[0.28em] text-pink-100/45 uppercase">{isCountdown ? 'SECONDS' : 'COMPLETE'}</span>
+                  <span className="mt-3 text-[10px] md:text-xs font-bold tracking-[0.28em] text-indigo-100/45 uppercase">{isCountdown ? 'SECONDS' : 'COMPLETE'}</span>
                 </div>
               </div>
             )}
@@ -125,15 +125,15 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
               </div>
             )}
             <button onClick={isDone ? onFinish : onCancel} autoFocus={!isDone}
-              className={cn('w-full py-4 md:py-5 px-4 rounded-2xl text-lg md:text-xl font-extrabold border transition-all shadow-[0_10px_35px_rgba(0,0,0,0.22)]', isDone ? 'bg-gradient-to-r from-pink-400 to-fuchsia-500 border-pink-300/50 text-[#03111d] hover:brightness-110' : 'bg-white/[0.04] border-white/10 text-white hover:bg-red-500/15 hover:border-red-400/50 hover:text-red-200')}>
+              className={cn('w-full py-4 md:py-5 px-4 rounded-2xl text-lg md:text-xl font-extrabold border transition-all shadow-[0_10px_35px_rgba(0,0,0,0.22)]', isDone ? 'bg-gradient-to-r from-indigo-400 to-violet-500 border-indigo-300/50 text-[#03111d] hover:brightness-110' : 'bg-white/[0.04] border-white/10 text-white hover:bg-red-500/15 hover:border-red-400/50 hover:text-red-200')}>
               {isDone ? t('autoload_overlay.return_btn', 'Return to Dashboard') : t('autoload_overlay.abort_btn', 'Abort Autoload')}
             </button>
           </div>
 
-          <div className="min-w-0 w-full rounded-[28px] border border-pink-100/10 bg-[#081626]/80 px-4 md:px-5 py-4 shadow-[0_24px_80px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-2xl">
+          <div className="min-w-0 w-full rounded-[28px] border border-indigo-100/10 bg-[#101a2d]/80 px-4 md:px-5 py-4 shadow-[0_24px_80px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-2xl">
             <div className="flex items-center justify-between mb-4 space-x-3">
               <h3 className="text-lg md:text-xl font-bold text-white">{t('autoload_overlay.payload_list', 'Payload List')}</h3>
-              <span className="rounded-full border border-pink-300/15 bg-pink-300/[0.08] px-3.5 py-1.5 text-pink-100 font-bold text-xs tabular-nums shadow-[0_0_20px_rgba(255,79,163,0.09)]">{done} / {total}</span>
+              <span className="rounded-full border border-indigo-300/15 bg-indigo-300/[0.08] px-3.5 py-1.5 text-indigo-100 font-bold text-xs tabular-nums shadow-[0_0_20px_rgba(102,140,255,0.09)]">{done} / {total}</span>
             </div>
             <div ref={listRef} className={cn('space-y-2.5 overflow-y-auto custom-scrollbar pr-1', isPS5 ? 'h-[calc(100vh-88px)]' : 'h-[360px] md:h-[calc(100vh-88px)]')}>
               {entries.map(entry => {
@@ -142,15 +142,15 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 if (isDelay) {
                   const fill = processed ? 1 : active ? delayProgress : 0
                   return <div key={`${index}:${token}`} data-active={active} data-processed={processed} data-sequence-index={index} data-delay-index={index}
-                    className={cn('relative px-3 py-2.5 min-h-[44px] rounded-xl border overflow-hidden', active ? 'border-pink-300/35 bg-pink-300/[0.06] shadow-[0_0_22px_rgba(25,211,230,0.06)]' : 'border-white/[0.06] bg-white/[0.025]')}>
-                    <div data-delay-fill className={cn('absolute inset-y-0 left-0 pointer-events-none', processed ? 'bg-gradient-to-r from-emerald-400/15 to-emerald-300/5' : 'bg-gradient-to-r from-pink-400/20 via-sky-400/10 to-transparent')} style={{ width: `${fill * 100}%` }} />
+                    className={cn('relative px-3 py-2.5 min-h-[44px] rounded-xl border overflow-hidden', active ? 'border-indigo-300/35 bg-indigo-300/[0.06] shadow-[0_0_22px_rgba(25,211,230,0.06)]' : 'border-white/[0.06] bg-white/[0.025]')}>
+                    <div data-delay-fill className={cn('absolute inset-y-0 left-0 pointer-events-none', processed ? 'bg-gradient-to-r from-emerald-400/15 to-emerald-300/5' : 'bg-gradient-to-r from-indigo-400/20 via-violet-400/10 to-transparent')} style={{ width: `${fill * 100}%` }} />
                     <div className="relative flex items-center justify-between space-x-3 text-sm">
                       <div className="flex items-center space-x-2.5 min-w-0">
                         <span className="text-zinc-600 text-xs tabular-nums">{index + 1}</span>
-                        <Zap className={cn('w-4 h-4 shrink-0', active ? 'text-pink-400' : 'text-zinc-500')} />
+                        <Zap className={cn('w-4 h-4 shrink-0', active ? 'text-indigo-400' : 'text-zinc-500')} />
                         <span className={cn('font-medium truncate', active ? 'text-white' : 'text-zinc-400')}>{t('autoload.delay_item', 'Delay ({{seconds}}s)', { seconds: entry.durationMs / 1000 })}</span>
                       </div>
-                      {active ? <span className="text-pink-400 tabular-nums shrink-0">{(Math.ceil(delayRemaining / 100) / 10).toFixed(1)}s</span>
+                      {active ? <span className="text-indigo-400 tabular-nums shrink-0">{(Math.ceil(delayRemaining / 100) / 10).toFixed(1)}s</span>
                         : processed ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> : null}
                     </div>
                   </div>
@@ -158,13 +158,13 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 const meta = metadata(token)
                 return <div key={`${index}:${token}`} data-active={active} data-processed={processed} data-sequence-index={index} data-payload-index={index}
                   className={cn('relative pl-4 pr-3 py-2.5 rounded-ps-xl border border-l-4 min-h-[72px] md:min-h-[88px] flex items-center justify-between space-x-3',
-                    active ? 'bg-gradient-to-r from-pink-400/[0.12] to-fuchsia-500/[0.04] border-pink-300/55 shadow-[0_0_26px_rgba(255,79,163,0.09)]' : failed ? 'bg-red-500/10 border-red-400/40' : skipped ? 'bg-white/[0.02] border-white/10' : processed ? 'bg-gradient-to-r from-emerald-400/[0.12] to-emerald-300/[0.03] border-emerald-400/40' : 'bg-white/[0.025] border-white/[0.06]')}>
+                    active ? 'bg-gradient-to-r from-indigo-400/[0.12] to-violet-500/[0.04] border-indigo-300/55 shadow-[0_0_26px_rgba(102,140,255,0.09)]' : failed ? 'bg-red-500/10 border-red-400/40' : skipped ? 'bg-white/[0.02] border-white/10' : processed ? 'bg-gradient-to-r from-emerald-400/[0.12] to-emerald-300/[0.03] border-emerald-400/40' : 'bg-white/[0.025] border-white/[0.06]')}>
                   <div className="flex items-center space-x-3.5 min-w-0 flex-1">
                     <div className="relative shrink-0">
                       {metadataLoading && !meta.icon
                         ? <div data-icon-pending className="w-11 h-11 md:w-16 md:h-16 rounded-2xl border border-white/10 bg-white/5" />
                         : <PayloadIcon icon={meta.icon} name={meta.filename.split('/').pop()} className="w-11 h-11 md:w-16 md:h-16 text-xl" />}
-                      <span className={cn('absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full border border-black/60 flex items-center justify-center text-[10px] font-bold text-white', processed && !failed && !skipped ? 'bg-emerald-500' : 'bg-pink-500')}>{index + 1}</span>
+                      <span className={cn('absolute -top-1.5 -left-1.5 w-5 h-5 rounded-full border border-black/60 flex items-center justify-center text-[10px] font-bold text-white', processed && !failed && !skipped ? 'bg-emerald-500' : 'bg-indigo-500')}>{index + 1}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <PayloadName path={meta.filename} displayName={meta.name} version={meta.version}
@@ -173,7 +173,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                     </div>
                   </div>
                   <div className="shrink-0 flex flex-col items-end space-y-1">
-                    {active ? <Loader2 className="w-5 h-5 animate-spin text-pink-400" /> : failed || skipped ? <AlertTriangle className={cn('w-5 h-5', failed ? 'text-red-400' : 'text-zinc-400')} />
+                    {active ? <Loader2 className="w-5 h-5 animate-spin text-indigo-400" /> : failed || skipped ? <AlertTriangle className={cn('w-5 h-5', failed ? 'text-red-400' : 'text-zinc-400')} />
                       : processed ? <CheckCircle2 className="w-7 h-7 text-emerald-400" /> : <div className="w-4 h-4 rounded-full border border-white/10" />}
                     {processed && outcomeLabel && <span className={cn('text-[10px] md:text-xs font-medium', failed ? 'text-red-400' : 'text-zinc-400')}>{outcomeLabel}</span>}
                   </div>
