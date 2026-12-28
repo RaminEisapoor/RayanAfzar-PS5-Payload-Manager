@@ -8,7 +8,6 @@ import {
   RefreshCw,
   Globe,
   Package,
-  Heart,
   Menu,
   Terminal,
   X,
@@ -45,7 +44,6 @@ import ErrorBoundary from './components/ui/ErrorBoundary'
 import StorageHub from './components/views/StorageHub'
 import AutoloadView from './components/views/AutoloadView'
 import SettingsView from './components/views/SettingsView'
-import DonateView from './components/views/DonateView'
 import AutoloadOverlay from './components/views/AutoloadOverlay'
 import MoveFromUsbView from './components/views/MoveFromUsbView'
 import LogViewer from './components/views/LogViewer'
@@ -879,18 +877,6 @@ function App() {
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} />
           </nav>
 
-          <div className="pt-5 border-t border-white/10">
-            <NavButton
-              sidebar
-              sidebarExpanded={sidebarExpanded}
-              active={view === 'donate'}
-              onClick={() => navigate('donate')}
-              icon={Heart}
-              label={t("app.nav.donate", "Donate")}
-              className={view === 'donate' ? "bg-red-600" : "text-red-500 hover:bg-red-600/10"}
-              isDonate
-            />
-          </div>
         </div>
       </aside>
 
@@ -904,15 +890,6 @@ function App() {
         <NavButton showSeparator active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} mobileLabel={t("app.nav.auto_mobile", "Auto")} />
         <NavButton showSeparator active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Active Processes")} mobileLabel={t("app.nav.processes_mobile", "Processes")} />
         <NavButton showSeparator active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} mobileLabel={t("app.nav.settings", "Settings")} />
-        <NavButton
-          showSeparator
-          active={view === 'donate'}
-          onClick={() => navigate('donate')}
-          icon={Heart}
-          label={t("app.nav.donate", "Donate")}
-          mobileLabel={t("app.nav.donate", "Donate")}
-          isDonate
-        />
       </nav>
 
       {/* MAIN CONTENT AREA */}
@@ -1393,7 +1370,6 @@ function App() {
             />
           )}
 
-          {view === 'donate' && <DonateView />}
           </ErrorBoundary>
         </main>
       </div>
