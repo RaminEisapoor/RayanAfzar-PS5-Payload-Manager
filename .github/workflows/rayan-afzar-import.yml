@@ -1,0 +1,65 @@
+name: Import upstream and apply RAYAN AFZAR branding
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/rayan-afzar-import.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rayan-afzar-upstream-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branded repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Checkout upstream source
+        uses: actions/checkout@v4
+        with:
+          repository: itsPLK/ps5-payload-manager
+          ref: main
+          path: /tmp/upstream
+      - name: Import source and apply branding
+        shell: bash
+        run: |
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/rayan-afzar-import.yml' /tmp/upstream/ ./
+          python3 - <<'PY'
+          from pathlib import Path
+          readme = Path("README.md")
+          text = readme.read_text(encoding="utf-8")
+          text = text.replace("PS5 Payload Manager", "RAYAN AFZAR PS5 Payload Manager")
+          text = text.replace("itsPLK/ps5-payload-manager", "RaminEisapoor/RayanAfzar-PS5-Payload-Manager")
+          text += "\n\n## RAYAN AFZAR Edition\n\nThis community edition is maintained under the **RAYAN AFZAR** brand and is based on [the original PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager). Original licensing, copyright notices, and third-party attributions are retained.\n"
+          readme.write_text(text, encoding="utf-8")
+          index = Path("frontend/index.html")
+          if index.exists():
+              html = index.read_text(encoding="utf-8").replace("[[TITLE_PLACEHOLDER]]", "RAYAN AFZAR | PS5 Payload Manager")
+              index.write_text(html, encoding="utf-8")
+          Path("BRANDING.md").write_text(
+              "# RAYAN AFZAR Edition\n\n"
+              "A branded community edition of [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager).\n\n"
+              "- Brand: **RAYAN AFZAR**\n"
+              "- Upstream project: itsPLK/ps5-payload-manager\n"
+              "- Original licenses, notices, and third-party attributions are retained.\n",
+              encoding="utf-8")
+          PY
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No upstream changes to import."
+            exit 0
+          fi
+          git commit -m "Import upstream source and apply RAYAN AFZAR branding"
+          git push
