@@ -416,3 +416,70 @@ done:
     pthread_mutex_unlock(&self_update_mutex);
     return result;
 }
+
+
+/* Stage a locally uploaded, versioned manager ELF for the existing startup handoff.
+ * The upload route is same-origin protected; ELF magic and embedded version remain mandatory. */
+int repository_stage_local_self_update(const char *part_path) {
+    if (!part_path) return -1;
+    char expected_prefix[768];
+    int prefix_len = snprintf(expected_prefix, sizeof(expected_prefix), "%s/.upload-", PAYLOADS_STORAGE_DIR);
+    if (prefix_len < 0 || (size_t)prefix_len >= sizeof(expected_prefix) ||
+        strncmp(part_path, expected_prefix, (size_t)prefix_len) ||
+        strchr(part_path + prefix_len, '/')) return -1;
+
+    int fd = open(part_path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    if (fd < 0) return -1;
+    char version[64];
+    int invalid = repository_self_update_version_fd(fd, version, sizeof(version)) ||
+        slot_version_compare(version, MENU_VERSION) <= 0 || fsync(fd);
+    close(fd);
+    if (invalid) return -1;
+
+    pthread_mutex_lock(&self_update_mutex);
+    char previous[1024], pending[64];
+    check_self_update(previous, sizeof(previous), pending, sizeof(pending));
+    int result = -1;
+    if (slot_version_compare(version, pending) <= 0) goto local_done;
+
+    const char *folder = PAYLOADS_STORAGE_DIR "/pldmgr";
+    if (mkdir(folder, 0755) && errno != EEXIST) goto local_done;
+    int parent_fd = open(PAYLOADS_STORAGE_DIR, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    if (parent_fd < 0) goto local_done;
+    int parent_sync = fsync(parent_fd);
+    close(parent_fd);
+    if (parent_sync) goto local_done;
+
+    int dir_fd = open(folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    if (dir_fd < 0) goto local_done;
+    const char *v = version + (version[0] == 'v' || version[0] == 'V');
+    char filename[128];
+    snprintf(filename, sizeof(filename), "pldmgr_v%s.elf", v);
+    if (renameat(AT_FDCWD, part_path, dir_fd, filename)) {
+        close(dir_fd);
+        goto local_done;
+    }
+    result = 0;
+    if (fsync(dir_fd)) {
+        pldmgr_log("[PLDMGR] Local self-update staged; directory sync failed.\\n");
+    } else {
+        int scan_fd = dup(dir_fd);
+        DIR *d = scan_fd >= 0 ? fdopendir(scan_fd) : NULL;
+        if (!d && scan_fd >= 0) close(scan_fd);
+        struct dirent *file;
+        while (d && (file = readdir(d))) {
+            const char *ext = strrchr(file->d_name, '.');
+            if (strcmp(file->d_name, filename) && is_pldmgr_name(file->d_name) && ext &&
+                (!strcasecmp(ext, ".elf") || !strcasecmp(ext, ".bin"))) {
+                if (unlinkat(dir_fd, file->d_name, 0))
+                    pldmgr_log("[PLDMGR] Could not remove previous self-update: %s\\n", file->d_name);
+            }
+        }
+        if (d) closedir(d);
+        if (fsync(dir_fd)) pldmgr_log("[PLDMGR] Local self-update cleanup sync failed.\\n");
+    }
+    close(dir_fd);
+local_done:
+    pthread_mutex_unlock(&self_update_mutex);
+    return result;
+}
