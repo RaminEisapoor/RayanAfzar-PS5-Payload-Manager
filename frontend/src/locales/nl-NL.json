@@ -282,7 +282,7 @@
   "app.mission.manage_library": "BEHEER BIBLIOTHEEK",
   "app.telemetry.eyebrow": "LIVE HARDWAREMETINGEN",
   "app.telemetry.title": "SYSTEEMMONITOR",
-  "app.telemetry.live": "LIVE · 2 SEC",
+  "app.telemetry.live": "ACTIEF · 2 S",
   "app.telemetry.waiting": "WACHT OP MONITOR",
   "app.telemetry.critical": "KRITIEK",
   "app.telemetry.warning": "HOOG",
