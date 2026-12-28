@@ -26,7 +26,7 @@ SRCS := src/main.c src/http_server.c src/config.c src/log_server.c \
         src/ps5_launcher.c src/notification.c src/utils.c src/autoload.c \
         src/app_installer.c src/history_mgr.c src/slot.c \
         src/shell_ui.c src/payload_api.c src/payload_api_errors.c src/update_rules.c \
-        src/dns_fallback.c src/dns_fallback_ps5.c
+        src/dns_fallback.c src/dns_fallback_ps5.c src/bundled_services.c
 OBJS := $(SRCS:.c=.o)
 ELF  := pldmgr.elf
 
@@ -38,6 +38,10 @@ MANIFEST_HEADER := include/assets_cache_appcache.h
 FRONTEND_MANIFEST := frontend/dist/cache.appcache
 FAVICON_SVG_HEADER := include/assets_favicon_svg.h
 ICON_PNG_HEADER := include/assets_icon_png.h
+BUNDLE_HEADERS := include/assets_bundle_nanodns.h include/assets_bundle_monitor.h \\
+                  include/assets_bundle_fan_65.h include/assets_bundle_fan_70.h \\
+                  include/assets_bundle_fan_75.h include/assets_bundle_fan_80.h \\
+                  include/assets_bundle_fan_85.h include/assets_bundle_fan_reset.h
 
 
 
@@ -118,6 +122,11 @@ $(ICON_PNG_HEADER): $(FRONTEND_DIST)
 	@echo "Generating Icon PNG asset header..."
 	$(PYTHON) tools/gen_assets.py frontend/dist/icon.png $(ICON_PNG_HEADER) icon_png
 
+# Developer builds without CI-bundled service binaries remain buildable.
+# The release workflow replaces these empty arrays with real ELF payloads.
+include/assets_bundle_%.h:
+	@printf 'const unsigned char assets_bundle_%s[] = { 0 };\\nconst unsigned int assets_bundle_%s_len = 0;\\n' "$*" "$*" > $@
+
 $(CA_HEADER):
 	@echo "Downloading CA bundle..."
 	wget -O include/cacert.pem https://curl.se/ca/cacert.pem
@@ -129,7 +138,7 @@ $(FRONTEND_DIST):
 	@echo "Please run 'make frontend-build' locally on your host machine first."
 	@exit 1
 
-$(ELF): $(ASSET_HEADER) $(MANIFEST_HEADER) $(CA_HEADER) $(FAVICON_SVG_HEADER) $(ICON_PNG_HEADER) $(SRCS)
+$(ELF): $(ASSET_HEADER) $(MANIFEST_HEADER) $(CA_HEADER) $(FAVICON_SVG_HEADER) $(ICON_PNG_HEADER) $(BUNDLE_HEADERS) $(SRCS)
 	@echo "Building $(ELF)..."
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $(ELF) $(SRCS) $(LIBS)
 	@echo "Stripping $(ELF)..."
