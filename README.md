@@ -1,7 +1,7 @@
 <p align="center">
  <img src="./assets/icon0.png" width="128" />
 </p>
-<h1 align="center">RAYAN AFZAR — PS5 Payload Manager</h1>
+<h1 align="center">RAYAN AFZAR PS5 Payload Manager</h1>
 
 <p align="center">A modern, web-based dashboard to easily manage, import, and automatically load payloads on your PS5.</p>
 
@@ -46,7 +46,7 @@ The **Autoload** tab runs a sequence of payloads every time Payload Manager star
 You can add third-party payload repositories to the manager. To learn how to create your own repository JSON and host it, see the [Custom Repositories Guide](CUSTOM_REPOSITORIES.md).
 
 ## Translations
-RAYAN AFZAR — PS5 Payload Manager supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
+RAYAN AFZAR PS5 Payload Manager supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
 
 ## Credits
 - [John Törnblom](https://github.com/john-tornblom) - for the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) and homebrew samples used as reference.
@@ -60,6 +60,6 @@ If you'd like to support my work, please check out the [DONATE.md](DONATE.md) fi
 For build instructions and deployment details, see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 
----
+## RAYAN AFZAR Edition
 
-**RAYAN AFZAR Edition** — Community-maintained customization based on [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager). Original project and third-party notices remain credited to their respective authors.
+This community edition is maintained under the **RAYAN AFZAR** brand and is based on [the original PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager). Original licensing, copyright notices, and third-party attributions are retained.
