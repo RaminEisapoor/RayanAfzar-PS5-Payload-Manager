@@ -23,7 +23,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/src -w /src rayan-afzar-ps5-sdk bash -lc '
             git clone --depth 1 https://github.com/Marice/ps5-exporter.git /tmp/ps5-exporter
-            python3 -c "from pathlib import Path; p=Path('/tmp/ps5-exporter/src/http.c'); s=p.read_text(); old='HTTP/1.0 %d %s\\\\r\\\\nContent-Type: %s\\\\r\\\\nContent-Length: %zu\\\\r\\\\nConnection: close\\\\r\\\\n\\\\r\\\\n'; new='HTTP/1.0 %d %s\\\\r\\\\nAccess-Control-Allow-Origin: *\\\\r\\\\nContent-Type: %s\\\\r\\\\nContent-Length: %zu\\\\r\\\\nConnection: close\\\\r\\\\n\\\\r\\\\n'; assert old in s, 'telemetry HTTP header template changed'; p.write_text(s.replace(old,new))"
+            python3 -c "from pathlib import Path; p=Path(\"/tmp/ps5-exporter/src/http.c\"); s=p.read_text(); old=\"HTTP/1.0 %d %s\\\\r\\\\nContent-Type: %s\\\\r\\\\nContent-Length: %zu\\\\r\\\\nConnection: close\\\\r\\\\n\\\\r\\\\n\"; new=\"HTTP/1.0 %d %s\\\\r\\\\nAccess-Control-Allow-Origin: *\\\\r\\\\nContent-Type: %s\\\\r\\\\nContent-Length: %zu\\\\r\\\\nConnection: close\\\\r\\\\n\\\\r\\\\n\"; assert old in s, \"telemetry HTTP header template changed\"; p.write_text(s.replace(old,new))"
             make -C /tmp/ps5-exporter PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
             make -C /tmp/ps5-exporter test
             test -s /tmp/ps5-exporter/ps5-exporter.elf
