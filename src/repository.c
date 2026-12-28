@@ -371,7 +371,7 @@ int repository_install_self_update(const RepoPayload *entry, const char *source_
     int invalid = repository_self_update_version_fd(fd, version, sizeof(version)) ||
         slot_version_compare(version, entry->version) ||
         slot_version_compare(version, MENU_VERSION) <= 0 ||
-        compute_sha256_file(part_path, hash) || strcasecmp(hash, entry->checksum) || fsync(fd);
+        compute_sha256_file(part_path, hash) || strcasecmp(hash, entry->checksum);
     close(fd);
     if (invalid) return -1;
     pthread_mutex_lock(&self_update_mutex);
@@ -432,7 +432,7 @@ int repository_stage_local_self_update(const char *part_path) {
     if (fd < 0) return -1;
     char version[64];
     int invalid = repository_self_update_version_fd(fd, version, sizeof(version)) ||
-        slot_version_compare(version, MENU_VERSION) <= 0 || fsync(fd);
+        slot_version_compare(version, MENU_VERSION) <= 0;
     close(fd);
     if (invalid) return -1;
 
