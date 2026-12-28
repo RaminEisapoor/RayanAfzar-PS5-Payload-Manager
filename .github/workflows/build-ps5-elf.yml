@@ -57,7 +57,7 @@ jobs:
             make -C /tmp/fan_target clean all PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
             for target in 65 70 75 80 85; do
               test -s /tmp/fan_target/dist/fan_target_${target}c.elf
-              cp /tmp/fan_target/dist/fan_target_${target}c.elf /src/dist/bundled/
+              cp /tmp/fan_target/dist/fan_target_${target}c.elf /src/dist/bundled/fan_target_t${target}c.elf
             done
             make -C /tmp/fan_target PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk TARGETS=91 CFLAGS="-std=c11 -Wall -Wextra -Werror -O2 -DFANTARGET_SMOKE_LOOPS=1"
             test -s /tmp/fan_target/dist/fan_target_91c.elf
@@ -69,7 +69,7 @@ jobs:
           python3 tools/gen_assets.py dist/bundled/nanodns.elf include/assets_bundle_nanodns.h bundle_nanodns
           python3 tools/gen_assets.py dist/bundled/ps5-exporter.elf include/assets_bundle_monitor.h bundle_monitor
           for target in 65 70 75 80 85; do
-            python3 tools/gen_assets.py "dist/bundled/fan_target_${target}c.elf" "include/assets_bundle_fan_${target}.h" "bundle_fan_${target}"
+            python3 tools/gen_assets.py "dist/bundled/fan_target_t${target}c.elf" "include/assets_bundle_fan_${target}.h" "bundle_fan_${target}"
           done
           python3 tools/gen_assets.py dist/bundled/fan_target_reset.elf include/assets_bundle_fan_reset.h bundle_fan_reset
 
