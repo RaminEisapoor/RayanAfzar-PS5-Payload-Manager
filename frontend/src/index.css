@@ -811,3 +811,27 @@ aside {background:rgba(5,10,22,.88)!important;border-color:rgba(91,143,232,.2)!i
 @keyframes ra-pulse{50%{opacity:.35}}@keyframes ra-hot-pulse{50%{box-shadow:0 0 22px rgba(239,51,77,.12)}}
 @media(max-width:900px){.ra-temp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.ra-telemetry-head{align-items:flex-start;flex-direction:column}.ra-temp-grid{grid-template-columns:1fr 1fr}.ra-temp-card,.ra-hardware-card{padding:12px}.ra-temp-value,.ra-hardware-card strong{font-size:29px}.ra-telemetry-foot{font-size:7px;flex-direction:column}}
+
+
+/* Unified Mission Control service controls */
+.ra-services-panel{margin:18px 0 28px;padding:20px;border:1px solid rgba(89,145,235,.24);border-radius:18px;background:linear-gradient(145deg,rgba(13,24,46,.92),rgba(7,14,28,.96));box-shadow:0 18px 48px rgba(0,0,0,.18)}
+.ra-services-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ra-services-heading h2{margin:6px 0 0;color:#edf4ff;font-size:18px;font-weight:950;letter-spacing:.08em}
+.ra-services-caption{color:#7185a8;font:800 8px ui-monospace,monospace;letter-spacing:.12em}
+.ra-service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.ra-service-card{display:flex;align-items:center;gap:13px;min-width:0;padding:16px;border:1px solid rgba(105,145,220,.2);border-radius:14px;background:linear-gradient(145deg,rgba(12,24,45,.9),rgba(6,13,27,.88))}
+.ra-service-icon{width:42px;height:42px;display:grid;place-items:center;flex:0 0 auto;border-radius:12px;background:rgba(57,140,255,.13);color:#69b5ff}
+.ra-service-icon svg{width:21px;height:21px}
+.dns-icon{background:rgba(139,92,246,.14);color:#b69aff}
+.ra-service-main{min-width:0;flex:1}
+.ra-service-title{font-size:11px;font-weight:950;letter-spacing:.1em;color:#e9f1ff}
+.ra-service-desc{margin-top:5px;color:#879bbb;font-size:10px;line-height:1.5}
+.ra-service-state{display:flex;align-items:center;gap:7px;margin-top:8px;font:800 8px ui-monospace,monospace;letter-spacing:.08em}
+.ra-service-state i{width:7px;height:7px;border-radius:50%;background:#73809a}
+.ra-service-state.service-on{color:#58e6a5}.ra-service-state.service-on i{background:#45e79a;box-shadow:0 0 10px #45e79a}
+.ra-service-state.service-off{color:#8b9bb8}
+.ra-service-action{flex:0 0 auto;min-width:76px;padding:9px 12px;border:1px solid rgba(76,151,255,.45);border-radius:9px;background:rgba(35,110,220,.12);color:#a8ceff;font-size:9px;font-weight:950;letter-spacing:.12em;transition:background .2s,border-color .2s}
+.ra-service-action:hover{background:rgba(35,110,220,.25);border-color:rgba(100,175,255,.8)}
+.ra-services-note{margin:13px 2px 0;color:#7185a8;font-size:9px;line-height:1.65}
+@media(max-width:720px){.ra-service-grid{grid-template-columns:1fr}.ra-services-heading{align-items:flex-start;flex-direction:column}.ra-services-caption{font-size:7px}}
+@media(max-width:420px){.ra-service-card{align-items:flex-start;flex-wrap:wrap}.ra-service-action{margin-left:55px}.ra-service-desc{font-size:9px}}
