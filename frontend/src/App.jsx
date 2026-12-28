@@ -279,8 +279,10 @@ function App() {
         if (active) { setSystemMetrics({ values, labels }); setMetricsUpdatedAt(Date.now()); setMetricsOnline(true) }
       } catch { if (active) setMetricsOnline(false) }
     }
-    readMetrics()
-    const timer = setInterval(readMetrics, 2000)
+    // Never let a rejected telemetry request escape the effect as an
+    // unhandled promise rejection (older PS5 browser runtimes are less forgiving).
+    void readMetrics().catch(() => {})
+    const timer = setInterval(() => { void readMetrics().catch(() => {}) }, 2000)
     return () => { active = false; clearInterval(timer) }
   }, [ip, isOffline])
 
@@ -424,12 +426,18 @@ function App() {
     let active = true
     let timer
     const pollProcesses = async () => {
-      const data = await api('/processes_list')
-      if (!active) return
-      if (Array.isArray(data?.processes)) setRunningProcesses(data.processes)
-      timer = setTimeout(pollProcesses, 3000)
+      try {
+        const data = await api('/processes_list')
+        if (!active) return
+        if (Array.isArray(data?.processes)) setRunningProcesses(data.processes)
+      } catch (error) {
+        // Process telemetry is optional; the main dashboard must stay usable
+        // if this endpoint is unavailable or the console browser rejects it.
+      } finally {
+        if (active) timer = setTimeout(() => { void pollProcesses().catch(() => {}) }, 3000)
+      }
     }
-    pollProcesses()
+    void pollProcesses().catch(() => {})
     return () => { active = false; clearTimeout(timer) }
   }, [api])
 
@@ -474,7 +482,10 @@ function App() {
   }, [navigate])
 
   const loadPayload = async (slotOrPath, presentation = {}) => {
-    if (!slotOrPath) return
+    if (typeof slotOrPath !== 'string' || !slotOrPath) {
+      addToast(t("app.toasts.launch_failed", "Launch failed"), "error")
+      return
+    }
     const name = presentation.name || slotOrPath.split('/').pop().replace(/\.(elf|bin)$/i, '').replace(/_/g, ' ')
     setLoading(true)
     setActiveLoadingPayload({ ...presentation, key: slotOrPath, name, path: presentation.path || slotOrPath })
