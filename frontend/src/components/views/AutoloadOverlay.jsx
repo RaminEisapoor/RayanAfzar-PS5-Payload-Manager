@@ -82,7 +82,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] px-5 md:px-10 py-4 overflow-y-auto custom-scrollbar bg-[radial-gradient(ellipse_at_18%_12%,rgba(102,140,255,0.16),transparent_38%),radial-gradient(ellipse_at_85%_82%,rgba(190,55,190,0.13),transparent_42%),linear-gradient(145deg,#100713_0%,#211027_52%,#100713_100%)]">
+    <div className="fixed inset-0 z-[9999] px-5 md:px-10 py-4 overflow-y-auto custom-scrollbar bg-[radial-gradient(ellipse_at_18%_12%,rgba(76,110,210,0.16),transparent_38%),radial-gradient(ellipse_at_85%_82%,rgba(112,73,190,0.12),transparent_42%),linear-gradient(145deg,#080d18_0%,#101a2d_52%,#080d18_100%)]">
       <div className="mx-auto w-full max-w-[1400px] min-h-full flex flex-col justify-center">
         <div className={cn('grid grid-cols-1 gap-8 items-center lg:grid-cols-2', isPS5 ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
           <div className="flex flex-col items-center space-y-6 md:space-y-8 w-full min-w-0 max-w-[560px] justify-self-center">
@@ -101,21 +101,54 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 {hasIssues ? <AlertTriangle className="w-20 h-20 md:w-32 md:h-32" /> : <CheckCircle2 className="w-20 h-20 md:w-32 md:h-32" />}
               </div>
             ) : (
-              <div className="relative h-52 w-52 md:h-72 md:w-72 lg:h-80 lg:w-80 flex items-center justify-center">
-                <div className="absolute inset-[12%] rounded-full bg-indigo-400/10 blur-2xl" />
-                <svg viewBox="0 0 224 224" className="absolute inset-0 w-full h-full -rotate-90 drop-shadow-[0_0_16px_rgba(102,140,255,0.24)]" aria-hidden="true">
-                  <defs><linearGradient id="ra-timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#c4b5fd" /><stop offset="48%" stopColor="#668cff" /><stop offset="100%" stopColor="#8b5cf6" /></linearGradient></defs>
-                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(160,180,255,0.12)" strokeWidth="10" />
-                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(102,140,255,0.10)" strokeWidth="3" strokeDasharray="3 9" />
-                  <circle cx="112" cy="112" r="99" fill="none" stroke="url(#ra-timer-gradient)" strokeWidth="10" strokeLinecap="round" strokeDasharray="622.04" strokeDashoffset={622.04 - 622.04 * ringProgress} className="transition-[stroke-dashoffset] duration-300 ease-out" />
-                </svg>
-                <div className="relative flex flex-col items-center justify-center rounded-full w-[72%] h-[72%] border border-indigo-200/10 bg-[#111a2e]/85 shadow-[inset_0_0_35px_rgba(102,140,255,0.09),0_0_45px_rgba(102,140,255,0.10)]">
-                  <span className={cn('font-black text-white tabular-nums leading-none tracking-tight drop-shadow-[0_0_18px_rgba(102,140,255,0.28)]', isCountdown ? 'text-7xl lg:text-8xl' : 'text-6xl md:text-7xl lg:text-8xl')}>
-                    {isCountdown ? Math.ceil(displayedMs / 1000) : `${Math.round(progress * 100)}%`}
-                  </span>
-                  <span className="mt-3 text-[10px] md:text-xs font-bold tracking-[0.28em] text-indigo-100/45 uppercase">{isCountdown ? 'SECONDS' : 'COMPLETE'}</span>
+              <section className="relative w-full max-w-[470px] overflow-hidden rounded-[30px] border border-indigo-200/[0.12] bg-[linear-gradient(145deg,rgba(20,32,55,0.98),rgba(9,16,30,0.98))] px-6 py-7 md:px-9 md:py-9 shadow-[0_28px_90px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.055)]">
+                <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-indigo-500/[0.12] blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-violet-500/[0.10] blur-3xl" />
+                <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-indigo-300/20 bg-indigo-400/10">
+                      <Zap className="h-4 w-4 text-indigo-300" />
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-extrabold tracking-[0.24em] text-indigo-100/45">RAYAN AFZAR / SYSTEM</div>
+                      <div className="mt-1 text-sm font-bold tracking-wide text-white">MISSION CONTROL</div>
+                    </div>
+                  </div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-indigo-300/15 bg-indigo-300/[0.07] px-3 py-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-indigo-300 shadow-[0_0_10px_rgba(129,158,255,0.9)] animate-pulse" />
+                    <span className="text-[9px] font-black tracking-[0.2em] text-indigo-100/75">{isCountdown ? 'STANDBY' : 'IN PROGRESS'}</span>
+                  </div>
                 </div>
-              </div>
+                <div className="relative py-8 md:py-10 text-center">
+                  <div className="text-[10px] md:text-xs font-bold tracking-[0.32em] text-slate-400">
+                    {isCountdown ? 'SEQUENCE STARTS IN' : 'SEQUENCE COMPLETION'}
+                  </div>
+                  <div className="mt-3 flex items-baseline justify-center gap-3">
+                    <span className="font-mono text-[6.5rem] md:text-[8.5rem] font-black leading-[0.92] tracking-[-0.09em] tabular-nums text-white [font-variant-numeric:tabular-nums] drop-shadow-[0_3px_22px_rgba(0,0,0,0.55)]">
+                      {isCountdown ? String(Math.ceil(displayedMs / 1000)).padStart(2, '0') : String(Math.round(progress * 100)).padStart(2, '0')}
+                    </span>
+                    <span className="mb-2 text-sm md:text-base font-extrabold tracking-[0.18em] text-indigo-300">{isCountdown ? 'SEC' : '%'}</span>
+                  </div>
+                  <div className="mt-5 flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-slate-500">
+                    <span className="h-px w-8 bg-indigo-300/25" />
+                    {isCountdown ? 'READY WHEN YOU ARE' : `${done} OF ${total} PAYLOADS PROCESSED`}
+                    <span className="h-px w-8 bg-indigo-300/25" />
+                  </div>
+                </div>
+                <div className="relative">
+                  <div className="mb-2 flex items-center justify-between text-[9px] font-bold tracking-[0.2em] text-slate-500">
+                    <span>PROGRESS</span>
+                    <span className="font-mono text-indigo-200/80 tabular-nums">{Math.round(Math.max(0, Math.min(1, ringProgress)) * 100)}%</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-white/[0.07]">
+                    <div className="h-full rounded-full bg-gradient-to-r from-indigo-400 via-blue-400 to-violet-400 shadow-[0_0_16px_rgba(102,140,255,0.45)] transition-[width] duration-300 ease-out" style={{ width: `${Math.max(0, Math.min(1, ringProgress)) * 100}%` }} />
+                  </div>
+                  <div className="mt-4 flex items-center justify-between text-[9px] font-semibold tracking-[0.16em] text-slate-500">
+                    <span>SECURE TRANSFER</span>
+                    <span className="text-indigo-200/65">LIVE STATUS</span>
+                  </div>
+                </div>
+              </section>
             )}
             {isDone && hasIssues && (
               <div className="flex flex-wrap justify-center gap-3 text-sm">
@@ -142,7 +175,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 if (isDelay) {
                   const fill = processed ? 1 : active ? delayProgress : 0
                   return <div key={`${index}:${token}`} data-active={active} data-processed={processed} data-sequence-index={index} data-delay-index={index}
-                    className={cn('relative px-3 py-2.5 min-h-[44px] rounded-xl border overflow-hidden', active ? 'border-indigo-300/35 bg-indigo-300/[0.06] shadow-[0_0_22px_rgba(25,211,230,0.06)]' : 'border-white/[0.06] bg-white/[0.025]')}>
+                    className={cn('relative px-3 py-2.5 min-h-[44px] rounded-xl border overflow-hidden', active ? 'border-indigo-300/35 bg-indigo-300/[0.06] shadow-[0_0_22px_rgba(102,140,255,0.08)]' : 'border-white/[0.06] bg-white/[0.025]')}>
                     <div data-delay-fill className={cn('absolute inset-y-0 left-0 pointer-events-none', processed ? 'bg-gradient-to-r from-emerald-400/15 to-emerald-300/5' : 'bg-gradient-to-r from-indigo-400/20 via-violet-400/10 to-transparent')} style={{ width: `${fill * 100}%` }} />
                     <div className="relative flex items-center justify-between space-x-3 text-sm">
                       <div className="flex items-center space-x-2.5 min-w-0">
