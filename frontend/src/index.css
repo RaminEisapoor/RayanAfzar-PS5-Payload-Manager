@@ -656,3 +656,5 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 ::-webkit-scrollbar-thumb { background: #29485d; }
 ::-webkit-scrollbar-thumb:hover { background: #28d9e8; }
+
+/* Build marker: complete branded frontend release. */
