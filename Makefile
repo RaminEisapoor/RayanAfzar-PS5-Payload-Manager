@@ -122,7 +122,7 @@ $(ICON_PNG_HEADER): $(FRONTEND_DIST)
 # Developer builds without CI-bundled service binaries remain buildable.
 # The release workflow replaces these empty arrays with real ELF payloads.
 include/assets_bundle_%.h:
-	@printf 'const unsigned char assets_bundle_%s[] = { 0 };\\nconst unsigned int assets_bundle_%s_len = 0;\\n' "$*" "$*" > $@
+	@printf 'const unsigned char assets_bundle_%s[] = { 0 };\nconst unsigned int assets_bundle_%s_len = 0;\n' "$*" "$*" > $@
 
 $(CA_HEADER):
 	@echo "Downloading CA bundle..."
