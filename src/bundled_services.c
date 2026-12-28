@@ -81,11 +81,11 @@ int bundled_services_install(void) {
     static const BundledService services[] = {
         {"RAYAN-AFZAR-nanodns.elf", assets_bundle_nanodns, assets_bundle_nanodns_len},
         {"RAYAN-AFZAR-ps5-exporter.elf", assets_bundle_monitor, assets_bundle_monitor_len},
-        {"RAYAN-AFZAR-fan_target_65c.elf", assets_bundle_fan_65, assets_bundle_fan_65_len},
-        {"RAYAN-AFZAR-fan_target_70c.elf", assets_bundle_fan_70, assets_bundle_fan_70_len},
-        {"RAYAN-AFZAR-fan_target_75c.elf", assets_bundle_fan_75, assets_bundle_fan_75_len},
-        {"RAYAN-AFZAR-fan_target_80c.elf", assets_bundle_fan_80, assets_bundle_fan_80_len},
-        {"RAYAN-AFZAR-fan_target_85c.elf", assets_bundle_fan_85, assets_bundle_fan_85_len},
+        {"RAYAN-AFZAR-fan_target_t65c.elf", assets_bundle_fan_65, assets_bundle_fan_65_len},
+        {"RAYAN-AFZAR-fan_target_t70c.elf", assets_bundle_fan_70, assets_bundle_fan_70_len},
+        {"RAYAN-AFZAR-fan_target_t75c.elf", assets_bundle_fan_75, assets_bundle_fan_75_len},
+        {"RAYAN-AFZAR-fan_target_t80c.elf", assets_bundle_fan_80, assets_bundle_fan_80_len},
+        {"RAYAN-AFZAR-fan_target_t85c.elf", assets_bundle_fan_85, assets_bundle_fan_85_len},
         {"RAYAN-AFZAR-fan_target_reset.elf", assets_bundle_fan_reset, assets_bundle_fan_reset_len}
     };
     int failures = 0;
