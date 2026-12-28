@@ -624,15 +624,22 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             if (!status->error) {
                 char msg[256] = "";
                 char out_slot[128];
-                if (payload_mgr_import_to_storage_mode(status->filename, status->temp_path,
-                                                      status->mode, "web_upload", "",
-                                                      msg, sizeof(msg), out_slot, sizeof(out_slot)) != 0) {
-                    pldmgr_log("[PLDMGR] !!! Failed to commit upload: %s\n", msg);
+                int commit_result;
+                if (is_pldmgr_name(status->filename)) {
+                    commit_result = repository_stage_local_self_update(status->temp_path);
+                    if (commit_result != 0)
+                        snprintf(msg, sizeof(msg), "Manager update must be a valid ELF newer than " MENU_VERSION);
+                } else {
+                    commit_result = payload_mgr_import_to_storage_mode(status->filename, status->temp_path,
+                                                                        status->mode, "web_upload", "",
+                                                                        msg, sizeof(msg), out_slot, sizeof(out_slot));
+                }
+                if (commit_result != 0) {
+                    pldmgr_log("[PLDMGR] !!! Failed to commit upload: %s\\n", msg);
                     status->error = MHD_HTTP_INTERNAL_SERVER_ERROR;
                 } else {
-                    /* Import consumed the temp file. Relinquish its pathname so
-                     * completion cannot unlink a later owner of the same name. */
-                    status->temp_path[0] = '\0';
+                    /* Import/staging consumed the temp file; relinquish its pathname. */
+                    status->temp_path[0] = '\\0';
                 }
             }
             pldmgr_log("[PLDMGR] Upload finished. Total bytes: %zu, Error: %u\n",
