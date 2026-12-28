@@ -31,7 +31,9 @@ jobs:
       - name: Import source and apply branding
         shell: bash
         run: |
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/rayan-afzar-import.yml' upstream-source/ ./
+          # Keep the source outside the destination tree: --delete must never remove its own input.
+          cp -a upstream-source /tmp/rayan-afzar-upstream
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/rayan-afzar-import.yml' /tmp/rayan-afzar-upstream/ ./
           python3 - <<'PY'
           from pathlib import Path
           readme = Path("README.md")
