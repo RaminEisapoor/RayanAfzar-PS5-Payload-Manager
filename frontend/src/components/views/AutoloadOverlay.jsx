@@ -82,16 +82,16 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
   }
 
   return (
-    <div className="fixed inset-0 bg-[#08080a] z-[9999] px-5 md:px-10 py-2 overflow-y-auto custom-scrollbar">
+    <div className="fixed inset-0 z-[9999] px-5 md:px-10 py-4 overflow-y-auto custom-scrollbar bg-[radial-gradient(ellipse_at_18%_12%,rgba(25,211,230,0.13),transparent_38%),radial-gradient(ellipse_at_85%_82%,rgba(0,116,190,0.12),transparent_42%),linear-gradient(145deg,#050b16_0%,#091525_52%,#050b13_100%)]">
       <div className="mx-auto w-full max-w-[1400px] min-h-full flex flex-col justify-center">
         <div className={cn('grid grid-cols-1 gap-8 items-center lg:grid-cols-2', isPS5 ? 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
           <div className="flex flex-col items-center space-y-6 md:space-y-8 w-full min-w-0 max-w-[560px] justify-self-center">
             <div className="text-center space-y-2">
-              <h2 className="text-2xl md:text-4xl font-bold text-white">
+              <h2 className="text-2xl md:text-4xl font-black tracking-tight text-white">
                 {isDone ? `${t('autoload_overlay.done_title_1', 'Autoload')} ${t('autoload_overlay.done_title_2', 'Done')}`
                   : isExecuting ? t('autoload_overlay.executing', 'Executing') : t('autoload_overlay.autoloading', 'Autoloading')}
               </h2>
-              <p className="text-sm md:text-base text-zinc-400">
+              <p className="text-sm md:text-base text-cyan-100/55 tracking-wide">
                 {isDone ? (!hasIssues ? t('autoload_overlay.all_loaded', 'All payloads loaded') : null)
                   : isCountdown ? t('autoload_overlay.waiting', 'Waiting for manual abort...') : t('autoload_overlay.loading', 'Loading Payloads...')}
               </p>
@@ -101,15 +101,20 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 {hasIssues ? <AlertTriangle className="w-20 h-20 md:w-32 md:h-32" /> : <CheckCircle2 className="w-20 h-20 md:w-32 md:h-32" />}
               </div>
             ) : (
-              <div className="relative h-44 w-44 md:h-64 md:w-64 lg:h-80 lg:w-80 flex items-center justify-center">
-                <svg viewBox="0 0 224 224" className="absolute inset-0 w-full h-full -rotate-90" aria-hidden="true">
-                  <circle cx="112" cy="112" r="100" fill="none" stroke="currentColor" strokeWidth="6" className="text-white/5" />
-                  <circle cx="112" cy="112" r="100" fill="none" stroke="currentColor" strokeWidth="6" strokeDasharray="628"
-                    strokeDashoffset={628 - 628 * ringProgress} className="text-ps-blue" />
+              <div className="relative h-52 w-52 md:h-72 md:w-72 lg:h-80 lg:w-80 flex items-center justify-center">
+                <div className="absolute inset-[12%] rounded-full bg-cyan-400/10 blur-2xl" />
+                <svg viewBox="0 0 224 224" className="absolute inset-0 w-full h-full -rotate-90 drop-shadow-[0_0_16px_rgba(25,211,230,0.18)]" aria-hidden="true">
+                  <defs><linearGradient id="ra-timer-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#8af7ff" /><stop offset="48%" stopColor="#19d3e6" /><stop offset="100%" stopColor="#168bff" /></linearGradient></defs>
+                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(148,205,225,0.10)" strokeWidth="10" />
+                  <circle cx="112" cy="112" r="99" fill="none" stroke="rgba(25,211,230,0.08)" strokeWidth="3" strokeDasharray="3 9" />
+                  <circle cx="112" cy="112" r="99" fill="none" stroke="url(#ra-timer-gradient)" strokeWidth="10" strokeLinecap="round" strokeDasharray="622.04" strokeDashoffset={622.04 - 622.04 * ringProgress} className="transition-[stroke-dashoffset] duration-300 ease-out" />
                 </svg>
-                <span className={cn('font-bold text-white tabular-nums leading-none', isCountdown ? 'text-8xl lg:text-9xl' : 'text-6xl md:text-7xl lg:text-8xl')}>
-                  {isCountdown ? Math.ceil(displayedMs / 1000) : `${Math.round(progress * 100)}%`}
-                </span>
+                <div className="relative flex flex-col items-center justify-center rounded-full w-[72%] h-[72%] border border-cyan-200/10 bg-[#071321]/85 shadow-[inset_0_0_35px_rgba(25,211,230,0.07),0_0_45px_rgba(25,211,230,0.08)]">
+                  <span className={cn('font-black text-white tabular-nums leading-none tracking-tight drop-shadow-[0_0_18px_rgba(25,211,230,0.22)]', isCountdown ? 'text-7xl lg:text-8xl' : 'text-6xl md:text-7xl lg:text-8xl')}>
+                    {isCountdown ? Math.ceil(displayedMs / 1000) : `${Math.round(progress * 100)}%`}
+                  </span>
+                  <span className="mt-3 text-[10px] md:text-xs font-bold tracking-[0.28em] text-cyan-100/45 uppercase">{isCountdown ? 'SECONDS' : 'COMPLETE'}</span>
+                </div>
               </div>
             )}
             {isDone && hasIssues && (
@@ -120,15 +125,15 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
               </div>
             )}
             <button onClick={isDone ? onFinish : onCancel} autoFocus={!isDone}
-              className={cn('w-full py-4 md:py-5 px-4 rounded-2xl text-lg md:text-xl font-bold border transition-colors', isDone ? 'bg-ps-blue border-ps-blue text-white hover:bg-[#007acc]' : 'bg-white/5 border-white/10 text-white hover:bg-red-600 hover:border-red-600')}>
+              className={cn('w-full py-4 md:py-5 px-4 rounded-2xl text-lg md:text-xl font-extrabold border transition-all shadow-[0_10px_35px_rgba(0,0,0,0.22)]', isDone ? 'bg-gradient-to-r from-cyan-400 to-sky-500 border-cyan-300/50 text-[#03111d] hover:brightness-110' : 'bg-white/[0.04] border-white/10 text-white hover:bg-red-500/15 hover:border-red-400/50 hover:text-red-200')}>
               {isDone ? t('autoload_overlay.return_btn', 'Return to Dashboard') : t('autoload_overlay.abort_btn', 'Abort Autoload')}
             </button>
           </div>
 
-          <div className="min-w-0 w-full glass-panel px-4 md:px-5 py-3 rounded-ps-3xl border border-white/10">
+          <div className="min-w-0 w-full rounded-[28px] border border-cyan-100/10 bg-[#081626]/80 px-4 md:px-5 py-4 shadow-[0_24px_80px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-2xl">
             <div className="flex items-center justify-between mb-4 space-x-3">
               <h3 className="text-lg md:text-xl font-bold text-white">{t('autoload_overlay.payload_list', 'Payload List')}</h3>
-              <span className="bg-white/10 px-3 py-1 rounded-full text-zinc-300 font-bold text-xs tabular-nums">{done} / {total}</span>
+              <span className="rounded-full border border-cyan-300/15 bg-cyan-300/[0.08] px-3.5 py-1.5 text-cyan-100 font-bold text-xs tabular-nums shadow-[0_0_20px_rgba(25,211,230,0.07)]">{done} / {total}</span>
             </div>
             <div ref={listRef} className={cn('space-y-2.5 overflow-y-auto custom-scrollbar pr-1', isPS5 ? 'h-[calc(100vh-88px)]' : 'h-[360px] md:h-[calc(100vh-88px)]')}>
               {entries.map(entry => {
@@ -137,8 +142,8 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 if (isDelay) {
                   const fill = processed ? 1 : active ? delayProgress : 0
                   return <div key={`${index}:${token}`} data-active={active} data-processed={processed} data-sequence-index={index} data-delay-index={index}
-                    className={cn('relative px-3 py-2.5 min-h-[44px] rounded-xl border overflow-hidden', active ? 'border-ps-blue/40 bg-ps-blue/5' : 'border-white/5 bg-white/[0.02]')}>
-                    <div data-delay-fill className={cn('absolute inset-y-0 left-0 pointer-events-none', processed ? 'bg-emerald-500/10' : 'bg-ps-blue/20')} style={{ width: `${fill * 100}%` }} />
+                    className={cn('relative px-3 py-2.5 min-h-[44px] rounded-xl border overflow-hidden', active ? 'border-cyan-300/35 bg-cyan-300/[0.06] shadow-[0_0_22px_rgba(25,211,230,0.06)]' : 'border-white/[0.06] bg-white/[0.025]')}>
+                    <div data-delay-fill className={cn('absolute inset-y-0 left-0 pointer-events-none', processed ? 'bg-gradient-to-r from-emerald-400/15 to-emerald-300/5' : 'bg-gradient-to-r from-cyan-400/20 via-sky-400/10 to-transparent')} style={{ width: `${fill * 100}%` }} />
                     <div className="relative flex items-center justify-between space-x-3 text-sm">
                       <div className="flex items-center space-x-2.5 min-w-0">
                         <span className="text-zinc-600 text-xs tabular-nums">{index + 1}</span>
@@ -153,7 +158,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 const meta = metadata(token)
                 return <div key={`${index}:${token}`} data-active={active} data-processed={processed} data-sequence-index={index} data-payload-index={index}
                   className={cn('relative pl-4 pr-3 py-2.5 rounded-ps-xl border border-l-4 min-h-[72px] md:min-h-[88px] flex items-center justify-between space-x-3',
-                    active ? 'bg-ps-blue/10 border-ps-blue/60' : failed ? 'bg-red-500/10 border-red-500/40' : skipped ? 'bg-white/[0.02] border-white/10' : processed ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-white/[0.025] border-white/5')}>
+                    active ? 'bg-gradient-to-r from-cyan-400/[0.12] to-sky-500/[0.04] border-cyan-300/55 shadow-[0_0_26px_rgba(25,211,230,0.07)]' : failed ? 'bg-red-500/10 border-red-400/40' : skipped ? 'bg-white/[0.02] border-white/10' : processed ? 'bg-gradient-to-r from-emerald-400/[0.12] to-emerald-300/[0.03] border-emerald-400/40' : 'bg-white/[0.025] border-white/[0.06]')}>
                   <div className="flex items-center space-x-3.5 min-w-0 flex-1">
                     <div className="relative shrink-0">
                       {metadataLoading && !meta.icon
