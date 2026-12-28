@@ -1028,7 +1028,7 @@ function App() {
                   const nanoDnsPayload = dashboardItems.find(item => /nanodns\.elf/i.test(item.filename || item.name || ''))
                   const fanTargets = ["65", "70", "75", "80", "85"].map(target => ({
                     target,
-                    item: dashboardItems.find(item => new RegExp("fan_target_" + target + "c\\.elf", "i").test(item.filename || item.name || ""))
+                    item: dashboardItems.find(item => new RegExp("fan_target_t" + target + "c\\.elf", "i").test(item.filename || item.name || ""))
                   }))
                   const selectedFanTarget = fanTargets.find(entry => entry.target === fanTargetSelection)
                   const fanResetPayload = dashboardItems.find(item => /fan_target_reset\.elf/i.test(item.filename || item.name || ''))
