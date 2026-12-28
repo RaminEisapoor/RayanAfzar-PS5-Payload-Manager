@@ -424,8 +424,7 @@ function App() {
   // Keep the integrated service controls in sync with the PS5 process table.
   useEffect(() => {
     let active = true
-    let timer
-    const pollProcesses = async () => {
+    const poll = async () => {
       try {
         const data = await api('/processes_list')
         if (!active) return
@@ -433,12 +432,11 @@ function App() {
       } catch {
         // Process telemetry is optional; the main dashboard must stay usable
         // if this endpoint is unavailable or the console browser rejects it.
-      } finally {
-        if (active) timer = setTimeout(() => { void pollProcesses().catch(() => {}) }, 3000)
       }
     }
-    void pollProcesses().catch(() => {})
-    return () => { active = false; clearTimeout(timer) }
+    void poll().catch(() => {})
+    const timer = setInterval(() => { void poll().catch(() => {}) }, 3000)
+    return () => { active = false; clearInterval(timer) }
   }, [api])
 
   const refreshConfig = useCallback(async () => {
