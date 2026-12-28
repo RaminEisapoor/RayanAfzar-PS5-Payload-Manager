@@ -504,7 +504,11 @@ function App() {
       )
       if (!res.ok) throw new Error(`${t("app.toasts.upload_failed", "Upload failed")} (${res.status})`)
       setDownloadModal((prev) => ({ ...prev, progress: 100 }))
-      addToast(t("app.toasts.payload_uploaded", "{{fileName}} uploaded", { fileName: file.name }))
+      if (/^(pldmgr|payload[-_ ]?manager)(?:[._-].*)?\\.(elf|bin)$/i.test(file.name)) {
+        addToast(t("app.toasts.self_update_downloaded", "Manager update staged — it will apply on the next start"))
+      } else {
+        addToast(t("app.toasts.payload_uploaded", "{{fileName}} uploaded", { fileName: file.name }))
+      }
       refreshPayloads()
     } catch (e) {
       addToast(e.message || t("app.toasts.upload_failed", "Upload failed"), "error")
