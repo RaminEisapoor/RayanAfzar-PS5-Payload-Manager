@@ -48,6 +48,40 @@ jobs:
           if index.exists():
               html = index.read_text(encoding="utf-8").replace("[[TITLE_PLACEHOLDER]]", "RAYAN AFZAR | PS5 Payload Manager")
               index.write_text(html, encoding="utf-8")
+          # Re-apply the RAYAN AFZAR palette after every upstream sync.
+          styles = Path("frontend/src/index.css")
+          if styles.exists():
+              css = styles.read_text(encoding="utf-8")
+              css += """
+
+/* RAYAN AFZAR visual identity — midnight navy / electric cyan */
+:root {
+  --color-ps-blue: #19d3e6;
+  --color-ps-blue-glow: rgba(25, 211, 230, 0.30);
+  --color-ps-black: #070d18;
+  --color-ps-surface: #0c1728;
+  --color-ps-card: rgba(17, 31, 51, 0.94);
+  --color-ps-border: rgba(105, 190, 215, 0.17);
+}
+body {
+  background-color: #070d18;
+  background-image: radial-gradient(ellipse at 12% 0%, rgba(14,116,144,.18), transparent 38%), radial-gradient(ellipse at 100% 100%, rgba(30,64,175,.12), transparent 42%);
+}
+.ps5-bg { background-color: #070d18; background-image: radial-gradient(ellipse at 12% 0%, rgba(14,116,144,.16), transparent 38%), radial-gradient(ellipse at 100% 100%, rgba(30,64,175,.10), transparent 42%); }
+.glass-panel { background: rgba(9,19,34,.96); border-color: rgba(105,190,215,.15); }
+.glass-card { background: linear-gradient(145deg, rgba(20,39,62,.96), rgba(11,23,40,.96)); border: 1px solid rgba(105,190,215,.16); border-radius: 14px; }
+.glass-card:hover, .glass-card:focus { background: linear-gradient(145deg, rgba(23,54,77,.98), rgba(13,31,52,.98)); border-color: rgba(25,211,230,.72); box-shadow: 0 8px 28px rgba(0,0,0,.24), 0 0 18px rgba(25,211,230,.10); }
+button, input, select, textarea { accent-color: #19d3e6; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #19d3e6; outline-offset: 3px; }
+::-webkit-scrollbar-thumb { background: #29445d; }
+::-webkit-scrollbar-thumb:hover { background: #19d3e6; }
+.label-caps { color: #8eb6c8; }
+.markdown-body a { color: #19d3e6; text-decoration-color: rgba(25,211,230,.42); }
+.markdown-body code { color: #67e8f9; background-color: rgba(25,211,230,.08); border-color: rgba(25,211,230,.14); }
+.markdown-body blockquote { border-left-color: #19d3e6; background-color: rgba(25,211,230,.045); }
+.ps5-robust-spinner { border-left-color: #19d3e6; }
+"""
+              styles.write_text(css, encoding="utf-8")
           Path("BRANDING.md").write_text(
               "# RAYAN AFZAR Edition\n\n"
               "A branded community edition of [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager).\n\n"
