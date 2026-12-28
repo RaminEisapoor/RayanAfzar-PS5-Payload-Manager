@@ -430,7 +430,7 @@ function App() {
         const data = await api('/processes_list')
         if (!active) return
         if (Array.isArray(data?.processes)) setRunningProcesses(data.processes)
-      } catch (error) {
+      } catch {
         // Process telemetry is optional; the main dashboard must stay usable
         // if this endpoint is unavailable or the console browser rejects it.
       } finally {
