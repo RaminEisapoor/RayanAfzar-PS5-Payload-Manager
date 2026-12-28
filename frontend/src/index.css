@@ -835,3 +835,14 @@ aside {background:rgba(5,10,22,.88)!important;border-color:rgba(91,143,232,.2)!i
 .ra-services-note{margin:13px 2px 0;color:#7185a8;font-size:9px;line-height:1.65}
 @media(max-width:720px){.ra-service-grid{grid-template-columns:1fr}.ra-services-heading{align-items:flex-start;flex-direction:column}.ra-services-caption{font-size:7px}}
 @media(max-width:420px){.ra-service-card{align-items:flex-start;flex-wrap:wrap}.ra-service-action{margin-left:55px}.ra-service-desc{font-size:9px}}
+
+/* Compact thermal readout in the global dashboard header */
+.ra-top-temp{display:inline-flex;align-items:center;gap:6px;margin-left:4px;padding:7px 10px;border:1px solid rgba(69,155,255,.32);border-radius:9px;background:rgba(38,112,210,.12);color:#9fcaff;font:900 11px ui-monospace,monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ra-top-temp.temp-warning{border-color:rgba(245,158,11,.55);background:rgba(120,72,12,.2);color:#ffc16a}
+.ra-top-temp.temp-critical{border-color:rgba(239,68,68,.65);background:rgba(127,29,29,.28);color:#ff7180;box-shadow:0 0 15px rgba(239,68,68,.12)}
+.ra-top-temp.temp-unknown{color:#7185a8;border-color:rgba(113,133,168,.22);background:rgba(15,25,43,.5)}
+.ra-fan-service{border-color:rgba(74,222,128,.22)}
+.fan-icon{background:rgba(34,197,94,.12);color:#72e6a0}
+.ra-fan-select{display:block;width:min(100%,190px);margin-top:10px;padding:7px 9px;border:1px solid rgba(93,147,224,.3);border-radius:8px;background:#0a1730;color:#dbeafe;font-size:10px;font-weight:800;outline:none}
+.ra-fan-select:focus{border-color:#55a5ff;box-shadow:0 0 0 2px rgba(57,140,255,.14)}
+@media(max-width:600px){.ra-top-temp{padding:6px 8px;font-size:10px}.ra-network-strip{flex-wrap:wrap}}
