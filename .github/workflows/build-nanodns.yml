@@ -1,0 +1,41 @@
+name: Build RAYAN AFZAR nanoDNS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-nanodns.yml"
+      - "NANODNS.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout manager
+        uses: actions/checkout@v4
+      - name: Build PS5 SDK container
+        run: docker build --pull -t rayan-afzar-ps5-sdk -f Dockerfile.sdk .
+      - name: Build upstream nanoDNS for PS5
+        run: |
+          docker run --rm -v "$PWD":/src -w /src rayan-afzar-ps5-sdk bash -lc '
+            git clone --depth 1 https://github.com/drakmor/nanoDNS.git /tmp/nanoDNS
+            make -C /tmp/nanoDNS PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+            test -s /tmp/nanoDNS/nanodns.elf
+            file /tmp/nanoDNS/nanodns.elf
+            mkdir -p /src/dist/nanodns
+            cp /tmp/nanoDNS/nanodns.elf /src/dist/nanodns/
+            cp /tmp/nanoDNS/README.md /src/dist/nanodns/UPSTREAM-README.md
+            cp /tmp/nanoDNS/LICENSE /src/dist/nanodns/LICENSE
+          '
+      - name: Upload nanoDNS package
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAYAN-AFZAR-nanoDNS-PS5
+          path: dist/nanodns/
+          if-no-files-found: error
+          retention-days: 30
