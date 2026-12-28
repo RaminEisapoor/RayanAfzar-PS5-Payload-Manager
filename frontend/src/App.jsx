@@ -251,6 +251,7 @@ function App() {
   const [systemMetrics, setSystemMetrics] = useState(null)
   const [metricsUpdatedAt, setMetricsUpdatedAt] = useState(null)
   const [metricsOnline, setMetricsOnline] = useState(false)
+  const [runningProcesses, setRunningProcesses] = useState([])
 
   useEffect(() => {
     let active = true
@@ -415,6 +416,20 @@ function App() {
     if (appAliveRef.current && data?.history) {
       setLaunchHistory(data.history)
     }
+  }, [api])
+
+  // Keep the integrated service controls in sync with the PS5 process table.
+  useEffect(() => {
+    let active = true
+    let timer
+    const pollProcesses = async () => {
+      const data = await api('/processes_list')
+      if (!active) return
+      if (Array.isArray(data?.processes)) setRunningProcesses(data.processes)
+      timer = setTimeout(pollProcesses, 3000)
+    }
+    pollProcesses()
+    return () => { active = false; clearTimeout(timer) }
   }, [api])
 
   const refreshConfig = useCallback(async () => {
@@ -989,6 +1004,59 @@ function App() {
                       <div className="ra-telemetry-foot"><span>{metricsOnline ? t("app.telemetry.source_ok", "PS5 HARDWARE SENSOR · VERIFIED") : t("app.telemetry.source_missing", "START THE SYSTEM MONITOR PAYLOAD TO ENABLE LIVE READINGS")}</span><span>{metricsUpdatedAt ? new Date(metricsUpdatedAt).toLocaleTimeString() : "—"}</span></div></>
                   })()}
                 </section>
+                {(() => {
+                  const monitorPayload = dashboardItems.find(item => /ps5-exporter\\.elf/i.test(item.filename || item.name || ''))
+                  const nanoDnsPayload = dashboardItems.find(item => /nanodns\\.elf/i.test(item.filename || item.name || ''))
+                  const monitorProcess = runningProcesses.find(proc => /ps5-exporter\\.elf/i.test(proc.name || ''))
+                  const nanoDnsProcess = runningProcesses.find(proc => /nanodns\\.elf/i.test(proc.name || ''))
+                  const launchService = (item, name) => {
+                    if (!item) { navigate('storage'); return }
+                    loadPayload(item.slot || item.path, { name, path: item.path || item.slot })
+                  }
+                  const stopService = async (proc, name) => {
+                    if (!proc?.pid) return
+                    try {
+                      const response = await mutationFetch('/process_kill?pid=' + encodeURIComponent(proc.pid))
+                      if (!response.ok) throw new Error('stop failed')
+                      addToast(name + ' stopped')
+                      const latest = await api('/processes_list')
+                      if (Array.isArray(latest?.processes)) setRunningProcesses(latest.processes)
+                    } catch {
+                      addToast('Could not stop ' + name, 'error')
+                    }
+                  }
+                  return <section className="ra-services-panel">
+                    <div className="ra-services-heading">
+                      <div><div className="ra-eyebrow">/// NETWORK &amp; SYSTEM SERVICES</div><h2>INTEGRATED SERVICE CENTER</h2></div>
+                      <span className="ra-services-caption">ONE CONSOLE · ONE CONTROL PANEL</span>
+                    </div>
+                    <div className="ra-service-grid">
+                      <article className="ra-service-card">
+                        <div className="ra-service-icon monitor-icon"><Activity /></div>
+                        <div className="ra-service-main">
+                          <div className="ra-service-title">PS5 SYSTEM MONITOR</div>
+                          <div className="ra-service-desc">Live temperature, fan, clocks, firmware and hardware metrics</div>
+                          <div className={'ra-service-state ' + (metricsOnline ? 'service-on' : 'service-off')}><i />{metricsOnline ? 'TELEMETRY ONLINE' : monitorProcess ? 'PAYLOAD RUNNING · WAITING FOR METRICS' : 'MONITOR NOT RUNNING'}</div>
+                        </div>
+                        <button className="ra-service-action" disabled={!monitorPayload && !monitorProcess} onClick={() => monitorProcess ? stopService(monitorProcess, 'System Monitor') : launchService(monitorPayload, 'PS5 System Monitor')}>
+                          {monitorProcess ? 'STOP' : monitorPayload ? 'START' : 'INSTALL'}
+                        </button>
+                      </article>
+                      <article className="ra-service-card">
+                        <div className="ra-service-icon dns-icon"><Globe /></div>
+                        <div className="ra-service-main">
+                          <div className="ra-service-title">nanoDNS PROTECTION</div>
+                          <div className="ra-service-desc">Local DNS proxy · domain overrides · exceptions · query log</div>
+                          <div className={'ra-service-state ' + (nanoDnsProcess ? 'service-on' : 'service-off')}><i />{nanoDnsProcess ? 'DNS PROXY RUNNING' : 'DNS PROXY STOPPED'}</div>
+                        </div>
+                        <button className="ra-service-action" disabled={!nanoDnsPayload && !nanoDnsProcess} onClick={() => nanoDnsProcess ? stopService(nanoDnsProcess, 'nanoDNS') : launchService(nanoDnsPayload, 'nanoDNS')}>
+                          {nanoDnsProcess ? 'STOP' : nanoDnsPayload ? 'START' : 'INSTALL'}
+                        </button>
+                      </article>
+                    </div>
+                    <p className="ra-services-note">nanoDNS uses its own configuration at /data/nanodns/nanodns.ini. Review its exceptions before blocking PlayStation domains; DNS filtering may affect PSN, games, downloads and updates. Stopping the payload does not change the console's DNS settings.</p>
+                  </section>
+                })()}
                 <div className="ra-section-heading">
                   <div><span className="ra-section-icon"><Package className="w-5 h-5" /></span><div><h2>{t("app.mission.payload_library", "PAYLOAD LIBRARY")}</h2><p>{t("app.mission.library_subtitle", "Your installed tools, ready for deployment")}</p></div></div>
                   <button onClick={() => navigate('storage')} className="ra-outline-action">{t("app.mission.manage_library", "MANAGE LIBRARY")} ↗</button>
