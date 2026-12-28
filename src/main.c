@@ -89,7 +89,7 @@ int main(int argc, char *argv[]) {
 
     /* Install the offline service bundle embedded in this manager ELF. */
     if (bundled_services_install() != 0)
-        pldmgr_log("[PLDMGR] One or more bundled services could not be staged.\\n");
+        pldmgr_log("[PLDMGR] One or more bundled services could not be staged.\n");
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
