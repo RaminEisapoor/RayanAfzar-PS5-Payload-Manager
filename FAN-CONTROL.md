@@ -2,11 +2,11 @@
 
 The dashboard's Fan Control Center uses the upstream `drakmor/fan_target` payload profiles. The profiles set the PS5 automatic fan controller's target temperature to 65, 70, 75, 80, or 85°C.
 
-**This is automatic fan-curve target control, not a fixed RPM/manual fan-speed slider.** The PS5's own thermal controller continues to choose fan duty based on temperature and its hardware profile. Applying another target profile replaces the previous `fan_target.elf` instance. Stopping it ends the override; the controller resumes its normal system-selected target.
+**This is automatic fan-curve target control, not a fixed RPM/manual fan-speed slider.** The PS5's own thermal controller continues to choose fan duty based on temperature and its hardware profile. Applying another target profile replaces the previous `fan_target.elf` instance. Use **RESET 91°** to restore the stock 91°C target. The reset payload applies that target once and exits; it does not leave a background process running.
 
 ## Build and install
 
-Run the GitHub Actions workflow **Build RAYAN AFZAR PS5 Fan Control Profiles**, then download the artifact `RAYAN-AFZAR-PS5-Fan-Control-Profiles`. Upload the desired `fan_target_XXc.elf` file to Payload Manager. The dashboard detects installed profiles and exposes them in the Fan Control Center selector.
+Run the GitHub Actions workflow **Build RAYAN AFZAR PS5 Fan Control Profiles**, then download the artifact `RAYAN-AFZAR-PS5-Fan-Control-Profiles`. Upload the desired `fan_target_XXc.elf` file to Payload Manager. The dashboard detects installed profiles and exposes them in the Fan Control Center selector. The artifact also includes `fan_target_reset.elf`, a one-shot action that restores the stock 91°C automatic target and exits.
 
 Start with 85°C if unsure. Lower targets make the automatic fan respond earlier and generally run faster. Fan noise and temperatures vary by PS5 model, ambient temperature, and workload. Do not select an aggressive target without monitoring the console.
 
