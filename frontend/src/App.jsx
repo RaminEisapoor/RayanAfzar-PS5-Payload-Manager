@@ -1005,10 +1005,10 @@ function App() {
                   })()}
                 </section>
                 {(() => {
-                  const monitorPayload = dashboardItems.find(item => /ps5-exporter\\.elf/i.test(item.filename || item.name || ''))
-                  const nanoDnsPayload = dashboardItems.find(item => /nanodns\\.elf/i.test(item.filename || item.name || ''))
-                  const monitorProcess = runningProcesses.find(proc => /ps5-exporter\\.elf/i.test(proc.name || ''))
-                  const nanoDnsProcess = runningProcesses.find(proc => /nanodns\\.elf/i.test(proc.name || ''))
+                  const monitorPayload = dashboardItems.find(item => /ps5-exporter\.elf/i.test(item.filename || item.name || ''))
+                  const nanoDnsPayload = dashboardItems.find(item => /nanodns\.elf/i.test(item.filename || item.name || ''))
+                  const monitorProcess = runningProcesses.find(proc => /ps5-exporter\.elf/i.test(proc.name || ''))
+                  const nanoDnsProcess = runningProcesses.find(proc => /nanodns\.elf/i.test(proc.name || ''))
                   const launchService = (item, name) => {
                     if (!item) { navigate('storage'); return }
                     loadPayload(item.slot || item.path, { name, path: item.path || item.slot })
@@ -1038,7 +1038,7 @@ function App() {
                           <div className="ra-service-desc">Live temperature, fan, clocks, firmware and hardware metrics</div>
                           <div className={'ra-service-state ' + (metricsOnline ? 'service-on' : 'service-off')}><i />{metricsOnline ? 'TELEMETRY ONLINE' : monitorProcess ? 'PAYLOAD RUNNING · WAITING FOR METRICS' : 'MONITOR NOT RUNNING'}</div>
                         </div>
-                        <button className="ra-service-action" disabled={!monitorPayload && !monitorProcess} onClick={() => monitorProcess ? stopService(monitorProcess, 'System Monitor') : launchService(monitorPayload, 'PS5 System Monitor')}>
+                        <button className="ra-service-action"  onClick={() => monitorProcess ? stopService(monitorProcess, 'System Monitor') : launchService(monitorPayload, 'PS5 System Monitor')}>
                           {monitorProcess ? 'STOP' : monitorPayload ? 'START' : 'INSTALL'}
                         </button>
                       </article>
@@ -1049,7 +1049,7 @@ function App() {
                           <div className="ra-service-desc">Local DNS proxy · domain overrides · exceptions · query log</div>
                           <div className={'ra-service-state ' + (nanoDnsProcess ? 'service-on' : 'service-off')}><i />{nanoDnsProcess ? 'DNS PROXY RUNNING' : 'DNS PROXY STOPPED'}</div>
                         </div>
-                        <button className="ra-service-action" disabled={!nanoDnsPayload && !nanoDnsProcess} onClick={() => nanoDnsProcess ? stopService(nanoDnsProcess, 'nanoDNS') : launchService(nanoDnsPayload, 'nanoDNS')}>
+                        <button className="ra-service-action"  onClick={() => nanoDnsProcess ? stopService(nanoDnsProcess, 'nanoDNS') : launchService(nanoDnsPayload, 'nanoDNS')}>
                           {nanoDnsProcess ? 'STOP' : nanoDnsPayload ? 'START' : 'INSTALL'}
                         </button>
                       </article>
