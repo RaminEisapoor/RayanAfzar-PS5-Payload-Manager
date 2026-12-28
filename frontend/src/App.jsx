@@ -16,7 +16,6 @@ import {
   Trash2,
   Wifi,
   Activity,
-  Clock3,
   ShieldCheck
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -890,7 +889,6 @@ function App() {
         )}>
           <ErrorBoundary title={t("app.error.view_error", "View Render Error")} canDismiss>
           {view === 'dashboard' && (() => {
-            const recentActivity = launchHistory.slice(0, 4);
             const installedCount = dashboardItems.length;
             const usbCount = dashboardItems.filter(item => item.isUsb).length;
             return (
