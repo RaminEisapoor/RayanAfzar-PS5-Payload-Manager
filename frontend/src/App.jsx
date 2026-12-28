@@ -252,6 +252,7 @@ function App() {
   const [metricsUpdatedAt, setMetricsUpdatedAt] = useState(null)
   const [metricsOnline, setMetricsOnline] = useState(false)
   const [runningProcesses, setRunningProcesses] = useState([])
+  const [fanTargetSelection, setFanTargetSelection] = useState('80')
 
   useEffect(() => {
     let active = true
@@ -924,6 +925,15 @@ function App() {
             </span>
             <span className="ra-network-value"><Wifi className="w-4 h-4" />{ip}</span>
             <span className="ra-network-value"><span className="ra-port-label">{t("app.mission.port", "PORT")}</span><b>8084</b></span>
+            {(() => {
+              const readings = systemMetrics?.labels?.ps5_temperature_celsius || []
+              const cpuTemp = readings.find(x => x.sensor === "cpu")?.value
+              const socTemps = readings.filter(x => x.sensor?.startsWith("soc")).map(x => x.value)
+              const hottestTemp = socTemps.length ? Math.max(...socTemps) : null
+              const shownTemp = hottestTemp == null ? cpuTemp : cpuTemp == null ? hottestTemp : Math.max(cpuTemp, hottestTemp)
+              const heatState = shownTemp == null ? "unknown" : shownTemp >= 85 ? "critical" : shownTemp >= 75 ? "warning" : "normal"
+              return <span className={"ra-top-temp temp-" + heatState} title="Highest reported CPU / SoC temperature"><Cpu className="w-3.5 h-3.5" /><b>{shownTemp == null ? "—" : Math.round(shownTemp) + "°C"}</b></span>
+            })()}
           </div>
         </header>
         <main ref={mainRef} className={cn(
@@ -1007,6 +1017,12 @@ function App() {
                 {(() => {
                   const monitorPayload = dashboardItems.find(item => /ps5-exporter\.elf/i.test(item.filename || item.name || ''))
                   const nanoDnsPayload = dashboardItems.find(item => /nanodns\.elf/i.test(item.filename || item.name || ''))
+                  const fanTargets = ["65", "70", "75", "80", "85"].map(target => ({
+                    target,
+                    item: dashboardItems.find(item => new RegExp("fan_target_" + target + "c\\.elf", "i").test(item.filename || item.name || ""))
+                  }))
+                  const selectedFanTarget = fanTargets.find(entry => entry.target === fanTargetSelection)
+                  const fanProcess = runningProcesses.find(proc => /fan_target\.elf/i.test(proc.name || ''))
                   const monitorProcess = runningProcesses.find(proc => /ps5-exporter\.elf/i.test(proc.name || ''))
                   const nanoDnsProcess = runningProcesses.find(proc => /nanodns\.elf/i.test(proc.name || ''))
                   const launchService = (item, name) => {
@@ -1031,6 +1047,20 @@ function App() {
                       <span className="ra-services-caption">ONE CONSOLE · ONE CONTROL PANEL</span>
                     </div>
                     <div className="ra-service-grid">
+                      <article className="ra-service-card ra-fan-service">
+                        <div className="ra-service-icon fan-icon"><Activity /></div>
+                        <div className="ra-service-main">
+                          <div className="ra-service-title">FAN CONTROL CENTER</div>
+                          <div className="ra-service-desc">Adjust the automatic cooling target. The PS5 fan controller remains in automatic mode.</div>
+                          <div className={'ra-service-state ' + (fanProcess ? 'service-on' : 'service-off')}><i />{fanProcess ? 'FAN PROFILE ACTIVE' : 'DEFAULT FAN PROFILE'}</div>
+                          <select className="ra-fan-select" value={fanTargetSelection} onChange={event => setFanTargetSelection(event.target.value)} aria-label="Fan target temperature">
+                            {fanTargets.map(entry => <option key={entry.target} value={entry.target}>{entry.target}°C target{entry.item ? '' : ' · not installed'}</option>)}
+                          </select>
+                        </div>
+                        <button className="ra-service-action" onClick={() => fanProcess ? stopService(fanProcess, 'Fan control') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
+                          {fanProcess ? 'STOP' : selectedFanTarget?.item ? 'APPLY' : 'INSTALL'}
+                        </button>
+                      </article>
                       <article className="ra-service-card">
                         <div className="ra-service-icon monitor-icon"><Activity /></div>
                         <div className="ra-service-main">
@@ -1054,7 +1084,7 @@ function App() {
                         </button>
                       </article>
                     </div>
-                    <p className="ra-services-note">nanoDNS uses its own configuration at /data/nanodns/nanodns.ini. Review its exceptions before blocking PlayStation domains; DNS filtering may affect PSN, games, downloads and updates. Stopping the payload does not change the console's DNS settings.</p>
+                    <p className="ra-services-note">Fan profiles change the automatic controller target (65–85°C); they do not force a fixed RPM. Start with 85°C if unsure. nanoDNS uses /data/nanodns/nanodns.ini; review exceptions before filtering PlayStation domains.</p>
                   </section>
                 })()}
                 <div className="ra-section-heading">
