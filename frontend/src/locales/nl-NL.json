@@ -295,7 +295,7 @@
   "app.telemetry.fan": "VENTILATORSTAND",
   "app.telemetry.fan_note": "Activiteit van koelsysteem",
   "app.telemetry.cpu_clock": "CPU-FREQUENTIE",
-  "app.telemetry.firmware": "FIRMWARE",
+  "app.telemetry.firmware": "FIRMWAREVERSIE",
   "app.telemetry.source_ok": "PS5-HARDWARESENSOR · GEVERIFIEERD",
   "app.telemetry.source_missing": "START DE SYSTEEMMONITOR-PAYLOAD VOOR LIVE METINGEN"
 }
