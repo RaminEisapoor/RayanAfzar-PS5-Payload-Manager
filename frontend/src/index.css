@@ -713,3 +713,69 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .markdown-body code { color: #b7c8ff; background-color: rgba(102,140,255,.09); border-color: rgba(102,140,255,.18); }
 .markdown-body blockquote { border-left-color: #668cff; background-color: rgba(102,140,255,.05); }
 .ps5-robust-spinner { border-left-color: #668cff; }
+
+
+/* RAYAN AFZAR — Mission Control interface */
+:root {
+  --color-ps-blue: #398cff;
+  --color-ps-blue-glow: rgba(57,140,255,.32);
+  --color-ps-black: #050a16;
+  --color-ps-surface: #0b1427;
+  --color-ps-card: rgba(12,22,43,.88);
+  --color-ps-border: rgba(116,153,220,.2);
+}
+body, .ps5-bg {
+  background-color: #050a16;
+  background-image: radial-gradient(ellipse at 82% 0%,rgba(75,49,190,.16),transparent 36%),radial-gradient(ellipse at 12% 100%,rgba(0,130,255,.12),transparent 38%);
+}
+.ra-topbar {height:72px;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 30px;border-bottom:1px solid rgba(105,147,225,.22);background:rgba(5,10,22,.86);backdrop-filter:blur(22px);position:relative;z-index:20}
+.ra-topbar:after {content:"";position:absolute;bottom:-1px;left:0;width:28%;height:2px;background:linear-gradient(90deg,#398cff,transparent);box-shadow:0 0 16px #398cff}
+.ra-topbar-mark {width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(57,140,255,.4);border-radius:11px;color:#75b5ff;background:linear-gradient(145deg,rgba(57,140,255,.2),rgba(139,92,246,.13))}
+.ra-topbar-title {font-size:13px;font-weight:900;letter-spacing:.16em;color:#e8f1ff}
+.ra-topbar-subtitle {font-size:9px;letter-spacing:.2em;color:#7185aa;margin-top:3px}
+.ra-network-strip {display:flex;align-items:center;gap:20px;color:#c9d8f4;font-size:12px}
+.ra-connection,.ra-network-value {display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ra-connection {font-weight:900;letter-spacing:.1em;color:#4ce5a0}
+.ra-connection.is-offline {color:#fb7185}
+.ra-status-dot,.ra-status-main strong i {width:9px;height:9px;border-radius:50%;background:#42e59a;box-shadow:0 0 12px rgba(66,229,154,.8);display:inline-block}
+.ra-connection.is-offline .ra-status-dot {background:#fb7185;box-shadow:0 0 12px rgba(251,113,133,.8)}
+.ra-network-value {border-left:1px solid rgba(137,164,215,.22);padding-left:18px;color:#c2d1ed;font-family:ui-monospace,monospace}
+.ra-port-label {font:800 9px Inter,system-ui,sans-serif;letter-spacing:.16em;color:#7185aa}
+.ra-dashboard-intro {margin-bottom:26px}
+.ra-hero-heading {display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 4px 26px;position:relative;overflow:hidden}
+.ra-eyebrow {font-size:10px;font-weight:900;letter-spacing:.25em;color:#a8b8d7}
+.ra-eyebrow-bars {font-size:20px;font-weight:900;letter-spacing:-.08em;color:#4b9aff;margin-right:10px}
+.ra-hero-heading h1 {font-size:clamp(28px,4vw,48px);line-height:1.05;font-weight:950;letter-spacing:-.045em;color:#f5f8ff;margin:10px 0 7px}
+.ra-hero-heading h1 span {background:linear-gradient(100deg,#49a6ff 10%,#a15cff 92%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ra-hero-heading p {font-size:14px;color:#9aacca;margin:0}
+.ra-hero-symbols {font-size:clamp(38px,5vw,68px);font-weight:300;letter-spacing:.18em;color:rgba(113,111,255,.48);text-shadow:0 0 25px rgba(85,104,255,.3);white-space:nowrap}
+.ra-overview-grid {display:grid;grid-template-columns:minmax(360px,2.4fr) repeat(3,minmax(110px,1fr));gap:13px}
+.ra-status-card,.ra-metric-card {min-height:112px;border:1px solid rgba(91,143,232,.28);background:linear-gradient(145deg,rgba(15,29,55,.94),rgba(7,15,31,.94));border-radius:15px;box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 35px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.ra-status-card:before,.ra-metric-card:before {content:"";position:absolute;inset:0 auto auto 0;width:62px;height:2px;background:linear-gradient(90deg,#4aa5ff,transparent)}
+.ra-status-wide {display:flex;align-items:center;justify-content:space-around;gap:14px;padding:18px}
+.ra-console-glyph {font-size:23px;font-weight:950;letter-spacing:-.12em;color:#d9e7ff;text-shadow:0 0 18px rgba(72,153,255,.5);transform:skew(-8deg)}
+.ra-status-main {display:flex;flex-direction:column;gap:9px;min-width:0}
+.ra-status-main span,.ra-metric-card span {font-size:9px;font-weight:850;letter-spacing:.14em;color:#8298bd}
+.ra-status-main b {font-size:14px;color:#e1ebff;font-family:ui-monospace,monospace;white-space:nowrap}
+.ra-status-main strong {display:flex;align-items:center;gap:8px;font-size:20px;letter-spacing:.02em;white-space:nowrap}
+.ra-status-main strong i {width:16px;height:16px}
+.ra-status-divider {height:48px;width:1px;background:rgba(137,164,215,.3)}
+.ra-metric-card {padding:15px;display:flex;flex-direction:column;justify-content:center;gap:7px}
+.ra-metric-card svg {width:20px;height:20px;color:#4aa5ff}
+.ra-metric-card strong {font-size:26px;line-height:1;color:#f4f7ff;font-variant-numeric:tabular-nums}
+.ra-metric-card.metric-violet {border-color:rgba(168,85,247,.38)}
+.ra-metric-card.metric-violet svg {color:#b66bff}
+.ra-metric-card.metric-cyan {border-color:rgba(34,211,238,.3)}
+.ra-metric-card.metric-cyan svg {color:#3ddcf0}
+.ra-section-heading {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 18px}
+.ra-section-heading>div {display:flex;align-items:center;gap:12px}
+.ra-section-icon {width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(64,156,255,.38);border-radius:11px;background:rgba(40,132,255,.12);color:#65b5ff}
+.ra-section-heading h2 {font-size:16px;font-weight:900;letter-spacing:.08em;color:#edf4ff;margin:0}
+.ra-section-heading p {font-size:11px;color:#8294b5;margin:3px 0 0}
+.ra-outline-action {border:1px solid rgba(76,151,255,.45);border-radius:9px;padding:9px 13px;color:#9dcaff;font-size:10px;font-weight:900;letter-spacing:.1em;background:rgba(35,110,220,.09)}
+.ra-outline-action:hover {background:rgba(35,110,220,.2);box-shadow:0 0 20px rgba(57,140,255,.15)}
+.ra-payload-grid {border:1px solid rgba(85,139,227,.2);border-radius:17px;padding:17px;background:linear-gradient(145deg,rgba(11,21,41,.82),rgba(7,14,28,.76));box-shadow:0 18px 50px rgba(0,0,0,.18)}
+aside {background:rgba(5,10,22,.88)!important;border-color:rgba(91,143,232,.2)!important;backdrop-filter:blur(20px)}
+.glass-card {background:linear-gradient(145deg,rgba(16,30,55,.94),rgba(8,16,32,.96))!important;border:1px solid rgba(100,148,225,.2)!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.2)}
+@media(max-width:900px){.ra-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ra-status-wide{grid-column:1/-1}.ra-network-strip{gap:9px}.ra-network-value{padding-left:9px}}
+@media(max-width:600px){.ra-topbar{height:auto;min-height:64px;padding:12px 16px;align-items:flex-start;flex-direction:column}.ra-network-strip{width:100%;justify-content:space-between;font-size:10px}.ra-hero-symbols{display:none}.ra-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ra-status-wide{grid-column:1/-1;flex-wrap:wrap;justify-content:space-between}.ra-status-divider{display:none}.ra-status-main strong{font-size:16px}.ra-metric-card{min-height:98px}.ra-section-heading h2{font-size:13px}.ra-outline-action{font-size:9px;padding:8px}}
