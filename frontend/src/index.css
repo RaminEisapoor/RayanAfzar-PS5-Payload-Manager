@@ -658,3 +658,52 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 ::-webkit-scrollbar-thumb:hover { background: #28d9e8; }
 
 /* Build marker: complete branded frontend release. */
+
+
+/* RAYAN AFZAR — neon pink gaming theme */
+:root {
+  --color-ps-blue: #ff4fa3;
+  --color-ps-blue-glow: rgba(255, 79, 163, .32);
+  --color-ps-black: #100713;
+  --color-ps-surface: #1b1020;
+  --color-ps-card: rgba(35, 17, 39, .96);
+  --color-ps-border: rgba(255, 115, 190, .22);
+}
+body {
+  background-color: #100713;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 47, 150, .19), transparent 38%),
+    radial-gradient(ellipse at 100% 100%, rgba(168, 48, 190, .15), transparent 42%),
+    linear-gradient(145deg, #100713 0%, #1b1020 52%, #100713 100%);
+}
+.ps5-bg {
+  background-color: #100713;
+  background-image:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 47, 150, .16), transparent 38%),
+    radial-gradient(ellipse at 100% 100%, rgba(168, 48, 190, .12), transparent 42%);
+}
+.glass-panel {
+  background: linear-gradient(180deg, rgba(28, 13, 32, .98), rgba(17, 8, 21, .98));
+  border-color: rgba(255, 115, 190, .19);
+}
+.glass-card {
+  background: linear-gradient(145deg, rgba(48, 22, 48, .97), rgba(24, 12, 29, .98));
+  border: 1px solid rgba(255, 115, 190, .19);
+}
+.glass-card:hover, .glass-card:focus {
+  background: linear-gradient(145deg, rgba(68, 25, 57, .99), rgba(34, 13, 39, .99));
+  border-color: rgba(255, 79, 163, .78);
+  box-shadow: 0 10px 30px rgba(0,0,0,.26), 0 0 24px rgba(255,79,163,.16);
+}
+button, input, select, textarea { accent-color: #ff4fa3; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #ff70b5;
+  outline-offset: 3px;
+}
+::-webkit-scrollbar-thumb { background: #66304f; }
+::-webkit-scrollbar-thumb:hover { background: #ff4fa3; }
+.label-caps { color: #e6a3c8; }
+.markdown-body a { color: #ff70b5; text-decoration-color: rgba(255,112,181,.48); }
+.markdown-body code { color: #ff9acb; background-color: rgba(255,79,163,.09); border-color: rgba(255,79,163,.18); }
+.markdown-body blockquote { border-left-color: #ff4fa3; background-color: rgba(255,79,163,.055); }
+.ps5-robust-spinner { border-left-color: #ff4fa3; }
