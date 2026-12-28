@@ -27,11 +27,11 @@ jobs:
         with:
           repository: itsPLK/ps5-payload-manager
           ref: main
-          path: /tmp/upstream
+          path: upstream-source
       - name: Import source and apply branding
         shell: bash
         run: |
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/rayan-afzar-import.yml' /tmp/upstream/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/rayan-afzar-import.yml' upstream-source/ ./
           python3 - <<'PY'
           from pathlib import Path
           readme = Path("README.md")
