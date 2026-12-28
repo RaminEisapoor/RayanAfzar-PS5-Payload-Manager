@@ -3,6 +3,7 @@
 #include "pldmgr.h"
 #include "slot.h"
 #include "repository.h"
+#include "notification.h"
 #include <limits.h>
 #include "history_mgr.h"
 #include <arpa/inet.h>
@@ -141,7 +142,12 @@ static int launch_elf(const char *path, PayloadLaunchCancelled cancelled, void *
     if (!total) error=1;
     if (sock>=0) close(sock);
     close(fd);
-    if (!error && !self_update) history_mgr_add(canonical);
+    if (!error && !self_update) {
+        history_mgr_add(canonical);
+        const char *display_name = strrchr(canonical, '/');
+        display_name = display_name ? display_name + 1 : canonical;
+        pldmgr_notify("RAYAN AFZAR: %s sent successfully", display_name);
+    }
     pldmgr_log("[PLDMGR] Loader transfer %s (%zu bytes sent).\n",error ? "failed or cancelled" : "complete",total);
     return error ? -1 : 0;
 }
