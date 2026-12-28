@@ -1,0 +1,44 @@
+name: Build RAYAN AFZAR PS5 Fan Control Profiles
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-fan-control.yml"
+      - "FAN-CONTROL.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout manager
+        uses: actions/checkout@v4
+      - name: Build PS5 SDK container
+        run: docker build --pull -t rayan-afzar-ps5-sdk -f Dockerfile.sdk .
+      - name: Build automatic fan target profiles
+        run: |
+          docker run --rm -v "$PWD":/src -w /src rayan-afzar-ps5-sdk bash -lc '
+            git clone --depth 1 https://github.com/drakmor/fan_target.git /tmp/fan_target
+            make -C /tmp/fan_target clean all PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+            test -s /tmp/fan_target/dist/fan_target_65c.elf
+            test -s /tmp/fan_target/dist/fan_target_70c.elf
+            test -s /tmp/fan_target/dist/fan_target_75c.elf
+            test -s /tmp/fan_target/dist/fan_target_80c.elf
+            test -s /tmp/fan_target/dist/fan_target_85c.elf
+            mkdir -p /src/dist/fan-control
+            cp /tmp/fan_target/dist/* /src/dist/fan-control/
+            cp /tmp/fan_target/README.md /src/dist/fan-control/UPSTREAM-README.md
+            cp /tmp/fan_target/LICENSE /src/dist/fan-control/LICENSE
+          '
+      - name: Upload fan control profiles
+        uses: actions/upload-artifact@v4
+        with:
+          name: RAYAN-AFZAR-PS5-Fan-Control-Profiles
+          path: dist/fan-control/
+          if-no-files-found: error
+          retention-days: 30
