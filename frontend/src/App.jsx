@@ -1032,7 +1032,7 @@ function App() {
                   }))
                   const selectedFanTarget = fanTargets.find(entry => entry.target === fanTargetSelection)
                   const fanResetPayload = dashboardItems.find(item => /fan_target_reset\.elf/i.test(item.filename || item.name || ''))
-                  const fanProcess = runningProcesses.find(proc => /fan_target\.elf/i.test(proc.name || ''))
+                  const fanProcess = runningProcesses.find(proc => /fan_target(?:_\d+c)?\.elf/i.test(proc.name || ''))
                   const monitorProcess = runningProcesses.find(proc => /ps5-exporter\.elf/i.test(proc.name || ''))
                   const nanoDnsProcess = runningProcesses.find(proc => /nanodns\.elf/i.test(proc.name || ''))
                   const launchService = (item, name) => {
@@ -1082,15 +1082,13 @@ function App() {
                           {monitorProcess ? 'STOP' : monitorPayload ? 'START' : 'INSTALL'}
                         </button>
                       </article>
-                      <article className="ra-service-card">
-                        <div className="ra-service-icon dns-icon"><Globe /></div>
-                        <div className="ra-service-main">
-                          <div className="ra-service-title">nanoDNS PROTECTION</div>
-                          <div className="ra-service-desc">Local DNS proxy · domain overrides · exceptions · query log</div>
-                          <div className={'ra-service-state ' + (nanoDnsProcess ? 'service-on' : 'service-off')}><i />{nanoDnsProcess ? 'DNS PROXY RUNNING' : 'DNS PROXY STOPPED'}</div>
-                        </div>
-                        <button className="ra-service-action"  onClick={() => nanoDnsProcess ? stopService(nanoDnsProcess, 'nanoDNS') : launchService(nanoDnsPayload, 'nanoDNS')}>
-                          {nanoDnsProcess ? 'STOP' : nanoDnsPayload ? 'START' : 'INSTALL'}
+                      <article className="ra-nanodns-card">
+                        <button className={'ra-nanodns-toggle ' + (nanoDnsProcess ? 'is-on' : 'is-off')}
+                          disabled={!nanoDnsProcess && !nanoDnsPayload}
+                          onClick={() => nanoDnsProcess ? stopService(nanoDnsProcess, 'nanoDNS') : launchService(nanoDnsPayload, 'nanoDNS')}>
+                          <span className="ra-nanodns-icon"><Globe /></span>
+                          <span className="ra-nanodns-label">nanoDNS</span>
+                          <span className="ra-nanodns-state"><i />{nanoDnsProcess ? 'ON' : 'OFF'}</span>
                         </button>
                       </article>
                     </div>
