@@ -13,7 +13,11 @@ import {
   Terminal,
   X,
   Star,
-  Trash2
+  Trash2,
+  Wifi,
+  Activity,
+  Clock3,
+  ShieldCheck
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -858,6 +862,22 @@ function App() {
         "flex flex-col relative min-w-0",
         isPS5 ? "h-screen flex-1 min-h-0" : "md:h-screen md:flex-1 md:min-h-0"
       )}>
+        <header className="ra-topbar shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="ra-topbar-mark"><ShieldCheck className="w-5 h-5" /></div>
+            <div className="min-w-0">
+              <div className="ra-topbar-title">PS5 PAYLOAD MANAGER</div>
+              <div className="ra-topbar-subtitle">RAYAN AFZAR · MISSION CONTROL</div>
+            </div>
+          </div>
+          <div className="ra-network-strip">
+            <span className={cn("ra-connection", isOffline ? "is-offline" : "is-online")}>
+              <span className="ra-status-dot" />{isOffline ? t("app.mission.offline", "OFFLINE") : t("app.mission.connected", "CONNECTED")}
+            </span>
+            <span className="ra-network-value"><Wifi className="w-4 h-4" />{ip}</span>
+            <span className="ra-network-value"><span className="ra-port-label">{t("app.mission.port", "PORT")}</span><b>8084</b></span>
+          </div>
+        </header>
         <main ref={mainRef} className={cn(
           "custom-scrollbar max-w-[1800px] mx-auto w-full min-w-0 flex flex-col",
           view === 'autoload'
@@ -869,6 +889,55 @@ function App() {
                 : "pt-6 px-6 pb-36 md:pt-16 md:px-16 md:pb-12 md:flex-1 md:overflow-y-auto")
         )}>
           <ErrorBoundary title={t("app.error.view_error", "View Render Error")} canDismiss>
+          {view === 'dashboard' && (() => {
+            const recentActivity = launchHistory.slice(0, 4);
+            const installedCount = dashboardItems.length;
+            const usbCount = dashboardItems.filter(item => item.isUsb).length;
+            return (
+              <div className="ra-dashboard-intro">
+                <div className="ra-hero-heading">
+                  <div>
+                    <div className="ra-eyebrow"><span className="ra-eyebrow-bars">///</span> {t("app.mission.eyebrow", "SYSTEM OVERVIEW")}</div>
+                    <h1>{t("app.mission.title", "MISSION")} <span>{t("app.mission.control", "CONTROL")}</span></h1>
+                    <p>{t("app.mission.subtitle", "Manage and deploy your PS5 payloads with precision.")}</p>
+                  </div>
+                  <div className="ra-hero-symbols" aria-hidden="true">△ ○ × □</div>
+                </div>
+                <div className="ra-overview-grid">
+                  <div className="ra-status-card ra-status-wide">
+                    <div className="ra-console-glyph">PS5</div>
+                    <div className="ra-status-main">
+                      <span>{t("app.mission.console_status", "CONSOLE STATUS")}</span>
+                      <strong className={isOffline ? "text-rose-400" : "text-emerald-400"}><i />{isOffline ? t("app.mission.disconnected", "DISCONNECTED") : t("app.mission.ready", "READY")}</strong>
+                    </div>
+                    <div className="ra-status-divider" />
+                    <div className="ra-status-main">
+                      <span>{t("app.mission.ip_address", "IP ADDRESS")}</span>
+                      <b>{ip}</b>
+                    </div>
+                    <div className="ra-status-divider" />
+                    <div className="ra-status-main">
+                      <span>{t("app.mission.network_port", "NETWORK PORT")}</span>
+                      <b>8084</b>
+                    </div>
+                  </div>
+                  <div className="ra-metric-card metric-blue">
+                    <Package /><span>{t("app.mission.installed_payloads", "INSTALLED PAYLOADS")}</span><strong>{installedCount}</strong>
+                  </div>
+                  <div className="ra-metric-card metric-violet">
+                    <Database /><span>{t("app.mission.usb_payloads", "USB PAYLOADS")}</span><strong>{usbCount}</strong>
+                  </div>
+                  <div className="ra-metric-card metric-cyan">
+                    <Activity /><span>{t("app.mission.activity", "RECENT ACTIVITY")}</span><strong>{launchHistory.length}</strong>
+                  </div>
+                </div>
+                <div className="ra-section-heading">
+                  <div><span className="ra-section-icon"><Package className="w-5 h-5" /></span><div><h2>{t("app.mission.payload_library", "PAYLOAD LIBRARY")}</h2><p>{t("app.mission.library_subtitle", "Your installed tools, ready for deployment")}</p></div></div>
+                  <button onClick={() => navigate('storage')} className="ra-outline-action">{t("app.mission.manage_library", "MANAGE LIBRARY")} ↗</button>
+                </div>
+              </div>
+            );
+          })()}
           {view === 'dashboard' && (() => {
             const itemMap = new Map()
             for (const d of dashboardItems) {
@@ -973,7 +1042,7 @@ function App() {
             }
             return (
               <div className={cn(
-                "space-y-8 md:space-y-12 transition-all",
+                "ra-payload-grid space-y-8 md:space-y-12 transition-all",
                 isFavoriteEditMode ? "-m-4 md:-m-6 p-4 md:p-6 border-2 border-yellow-400/50 bg-yellow-400/5 rounded-ps-2xl" :
                 isManageMode ? "-m-4 md:-m-6 p-4 md:p-6 border-2 border-red-500/50 bg-red-500/5 rounded-ps-2xl" : ""
               )}>
