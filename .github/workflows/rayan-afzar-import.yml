@@ -35,7 +35,7 @@ jobs:
           cp -a upstream-source /tmp/rayan-afzar-upstream
           rm -rf upstream-source
           # Do not import upstream Actions workflows: this token intentionally lacks workflows:write.
-          rsync -a --delete --exclude='.git' --exclude='.github/workflows/' --exclude='frontend/src/index.css' /tmp/rayan-afzar-upstream/ ./
+          rsync -a --delete --exclude='.git' --exclude='.github/workflows/' --exclude='frontend/src/index.css' --exclude='src/http_server.c' --exclude='src/repository.c' --exclude='include/repository.h' --exclude='include/pldmgr.h' --exclude='frontend/src/App.jsx' /tmp/rayan-afzar-upstream/ ./
           python3 - <<'PY'
           from pathlib import Path
           readme = Path("README.md")
