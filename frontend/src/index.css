@@ -779,3 +779,35 @@ aside {background:rgba(5,10,22,.88)!important;border-color:rgba(91,143,232,.2)!i
 .glass-card {background:linear-gradient(145deg,rgba(16,30,55,.94),rgba(8,16,32,.96))!important;border:1px solid rgba(100,148,225,.2)!important;box-shadow:inset 0 1px rgba(255,255,255,.04),0 12px 30px rgba(0,0,0,.2)}
 @media(max-width:900px){.ra-overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ra-status-wide{grid-column:1/-1}.ra-network-strip{gap:9px}.ra-network-value{padding-left:9px}}
 @media(max-width:600px){.ra-topbar{height:auto;min-height:64px;padding:12px 16px;align-items:flex-start;flex-direction:column}.ra-network-strip{width:100%;justify-content:space-between;font-size:10px}.ra-hero-symbols{display:none}.ra-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ra-status-wide{grid-column:1/-1;flex-wrap:wrap;justify-content:space-between}.ra-status-divider{display:none}.ra-status-main strong{font-size:16px}.ra-metric-card{min-height:98px}.ra-section-heading h2{font-size:13px}.ra-outline-action{font-size:9px;padding:8px}}
+
+/* Live PS5 hardware telemetry */
+.ra-telemetry-panel{margin:22px 0 8px;padding:20px;border:1px solid rgba(89,145,235,.25);border-radius:18px;background:linear-gradient(145deg,rgba(13,25,48,.94),rgba(7,14,29,.96));box-shadow:0 18px 48px rgba(0,0,0,.2);position:relative;overflow:hidden}
+.ra-telemetry-panel:before{content:"";position:absolute;inset:0 auto auto 0;width:180px;height:2px;background:linear-gradient(90deg,#48a4ff,transparent)}
+.ra-telemetry-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.ra-telemetry-head h2{margin:6px 0 0;color:#edf4ff;font-size:19px;font-weight:950;letter-spacing:.08em}
+.ra-telemetry-live{display:flex;align-items:center;gap:8px;color:#8b9bb8;font:800 9px ui-monospace,monospace;letter-spacing:.12em}
+.ra-telemetry-live i{width:7px;height:7px;border-radius:50%;background:#73809a}
+.ra-telemetry-live.live{color:#58e6a5}.ra-telemetry-live.live i{background:#45e79a;box-shadow:0 0 12px #45e79a;animation:ra-pulse 1.5s infinite}
+.ra-temp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ra-temp-card,.ra-hardware-card{min-width:0;padding:16px;border:1px solid rgba(84,139,220,.2);border-radius:13px;background:rgba(5,13,28,.62);position:relative}
+.ra-temp-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ra-temp-top>span:first-child,.ra-hardware-card>span{font-size:9px;font-weight:850;letter-spacing:.1em;color:#93a6c8}
+.ra-temp-state{font-size:8px;font-weight:950;letter-spacing:.1em;color:#65b5ff}
+.ra-temp-value,.ra-hardware-card strong{display:block;margin:10px 0 12px;font-size:36px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums;color:#eaf3ff}
+.ra-temp-value small,.ra-hardware-card strong small{font-size:15px;margin-left:4px;color:#9eb3d6}
+.ra-temp-track{height:7px;border-radius:8px;background:rgba(112,139,183,.17);overflow:hidden}
+.ra-temp-track i{height:100%;display:block;border-radius:8px;background:linear-gradient(90deg,#398cff,#48d5ff);box-shadow:0 0 12px rgba(57,140,255,.5);transition:width .5s ease}
+.ra-temp-foot{display:flex;justify-content:space-between;margin-top:7px;color:#6e83a8;font:800 8px ui-monospace,monospace;letter-spacing:.1em}
+.temp-warning{border-color:rgba(249,157,58,.48);background:linear-gradient(145deg,rgba(73,43,15,.35),rgba(5,13,28,.7))}
+.temp-warning .ra-temp-value,.temp-warning .ra-temp-state{color:#ffb454}
+.temp-warning .ra-temp-track i{background:linear-gradient(90deg,#f59e0b,#fb923c);box-shadow:0 0 14px rgba(245,158,11,.5)}
+.temp-critical{border-color:rgba(248,74,89,.65);background:linear-gradient(145deg,rgba(83,19,31,.48),rgba(24,9,20,.78));animation:ra-hot-pulse 1.8s infinite}
+.temp-critical .ra-temp-value,.temp-critical .ra-temp-state{color:#ff6677}
+.temp-critical .ra-temp-track i{background:linear-gradient(90deg,#f97316,#ef334d);box-shadow:0 0 16px rgba(239,51,77,.65)}
+.temp-unknown .ra-temp-value{color:#7586a6}
+.ra-hardware-card strong{margin-top:16px}
+.ra-hardware-note{font-size:10px;color:#7186aa}
+.ra-telemetry-foot{display:flex;justify-content:space-between;gap:10px;margin-top:14px;color:#7185a8;font:800 8px ui-monospace,monospace;letter-spacing:.08em}
+@keyframes ra-pulse{50%{opacity:.35}}@keyframes ra-hot-pulse{50%{box-shadow:0 0 22px rgba(239,51,77,.12)}}
+@media(max-width:900px){.ra-temp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.ra-telemetry-head{align-items:flex-start;flex-direction:column}.ra-temp-grid{grid-template-columns:1fr 1fr}.ra-temp-card,.ra-hardware-card{padding:12px}.ra-temp-value,.ra-hardware-card strong{font-size:29px}.ra-telemetry-foot{font-size:7px;flex-direction:column}}
