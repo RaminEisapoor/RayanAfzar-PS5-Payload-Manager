@@ -986,15 +986,15 @@ function App() {
                     const cpuHz = systemMetrics?.values?.ps5_cpu_frequency_hertz
                     const info = systemMetrics?.labels?.ps5_info?.[0]
                     const firmware = info?.firmware || info?.system_version
-                    const tempCard = (label, value) => {
-                      const state = value == null ? "unknown" : value >= 85 ? "critical" : value >= 75 ? "warning" : "normal"
-                      const status = state === "critical" ? t("app.telemetry.critical", "CRITICAL") : state === "warning" ? t("app.telemetry.warning", "HIGH") : value == null ? t("app.telemetry.no_data", "NO DATA") : t("app.telemetry.normal", "NORMAL")
-                      return <div className={"ra-temp-card temp-" + state}><div className="ra-temp-top"><span>{label}</span><span className="ra-temp-state">{status}</span></div>
-                        <div className="ra-temp-value">{value == null ? "—" : Math.round(value)}<small>{value == null ? "" : "°C"}</small></div>
-                        <div className="ra-temp-track"><i style={{ width: value == null ? "0%" : Math.max(0, Math.min(100, value)) + "%" }} /></div>
-                        <div className="ra-temp-foot"><span>{t("app.telemetry.cool", "COOL")}</span><span>{t("app.telemetry.hot", "HOT")}</span></div></div>
-                    }
-                    return <><div className="ra-temp-grid">{tempCard(t("app.telemetry.cpu", "CPU TEMPERATURE"), cpu)}{tempCard(t("app.telemetry.soc", "SOC · HOTTEST SENSOR"), hottest)}
+                    const shownTemp = cpu == null ? hottest : hottest == null ? cpu : Math.max(cpu, hottest)
+                    const heatState = shownTemp == null ? "unknown" : shownTemp >= 85 ? "critical" : shownTemp >= 75 ? "warning" : "normal"
+                    const heatLabel = heatState === "critical" ? t("app.telemetry.critical", "CRITICAL") : heatState === "warning" ? t("app.telemetry.warning", "HIGH") : shownTemp == null ? t("app.telemetry.no_data", "NO DATA") : t("app.telemetry.normal", "NORMAL")
+                    const ringProgress = shownTemp == null ? 0 : Math.max(0, Math.min(100, shownTemp / 100 * 100))
+                    return <><div className="ra-temp-grid"><div className={"ra-temp-gauge-card temp-" + heatState}>
+                        <div className="ra-temp-gauge" style={{ "--ra-temp-progress": ringProgress + "%" }}><div className="ra-temp-gauge-inner"><strong>{shownTemp == null ? "—" : Math.round(shownTemp)}<small>{shownTemp == null ? "" : "°C"}</small></strong><span>{heatLabel}</span></div></div>
+                        <div className="ra-temp-gauge-caption">{t("app.telemetry.highest_temp", "HIGHEST CHIP TEMPERATURE")}</div>
+                        <div className="ra-temp-sensor-values"><span>CPU <b>{cpu == null ? "—" : Math.round(cpu) + "°C"}</b></span><span>SoC <b>{hottest == null ? "—" : Math.round(hottest) + "°C"}</b></span></div>
+                      </div>
                       <div className="ra-hardware-card"><span>{t("app.telemetry.fan", "FAN DUTY")}</span><strong>{fan == null ? "—" : Math.round(fan * 100)}<small>{fan == null ? "" : "%"}</small></strong><div className="ra-hardware-note">{t("app.telemetry.fan_note", "Cooling system activity")}</div></div>
                       <div className="ra-hardware-card"><span>{t("app.telemetry.cpu_clock", "CPU FREQUENCY")}</span><strong>{cpuHz == null ? "—" : (cpuHz / 1e9).toFixed(2)}<small>{cpuHz == null ? "" : "GHz"}</small></strong><div className="ra-hardware-note">{t("app.telemetry.firmware", "FIRMWARE")} · {firmware || "—"}</div></div></div>
                       <div className="ra-telemetry-foot"><span>{metricsOnline ? t("app.telemetry.source_ok", "PS5 HARDWARE SENSOR · VERIFIED") : t("app.telemetry.source_missing", "START THE SYSTEM MONITOR PAYLOAD TO ENABLE LIVE READINGS")}</span><span>{metricsUpdatedAt ? new Date(metricsUpdatedAt).toLocaleTimeString() : "—"}</span></div></>
