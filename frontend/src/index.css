@@ -846,3 +846,18 @@ aside {background:rgba(5,10,22,.88)!important;border-color:rgba(91,143,232,.2)!i
 .ra-fan-select{display:block;width:min(100%,190px);margin-top:10px;padding:7px 9px;border:1px solid rgba(93,147,224,.3);border-radius:8px;background:#0a1730;color:#dbeafe;font-size:10px;font-weight:800;outline:none}
 .ra-fan-select:focus{border-color:#55a5ff;box-shadow:0 0 0 2px rgba(57,140,255,.14)}
 @media(max-width:600px){.ra-top-temp{padding:6px 8px;font-size:10px}.ra-network-strip{flex-wrap:wrap}}
+
+
+/* Single-action nanoDNS control */
+.ra-nanodns-card{display:flex;align-items:center;min-width:0;padding:12px;border:1px solid rgba(139,92,246,.24);border-radius:14px;background:linear-gradient(145deg,rgba(26,20,51,.72),rgba(8,14,30,.9))}
+.ra-nanodns-toggle{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;padding:8px 10px;border:1px solid rgba(167,139,250,.28);border-radius:11px;background:rgba(139,92,246,.09);color:#e8e2ff;text-align:left;transition:background .2s,border-color .2s,box-shadow .2s}
+.ra-nanodns-toggle:hover:not(:disabled){background:rgba(139,92,246,.17);border-color:rgba(167,139,250,.58)}
+.ra-nanodns-toggle:disabled{opacity:.55;cursor:not-allowed}
+.ra-nanodns-icon{display:grid;place-items:center;width:30px;height:30px;flex:0 0 auto;border-radius:9px;background:rgba(167,139,250,.14);color:#c4b5fd}
+.ra-nanodns-icon svg{width:17px;height:17px}
+.ra-nanodns-label{font-size:11px;font-weight:950;letter-spacing:.09em}
+.ra-nanodns-state{display:flex;align-items:center;gap:6px;margin-left:auto;color:#9aa8c3;font:900 8px ui-monospace,monospace;letter-spacing:.12em}
+.ra-nanodns-state i{width:7px;height:7px;border-radius:50%;background:#73809a}
+.ra-nanodns-toggle.is-on .ra-nanodns-state{color:#58e6a5}
+.ra-nanodns-toggle.is-on .ra-nanodns-state i{background:#45e79a;box-shadow:0 0 9px #45e79a}
+.ra-nanodns-toggle.is-on{border-color:rgba(69,231,154,.35);background:rgba(34,197,94,.07)}
