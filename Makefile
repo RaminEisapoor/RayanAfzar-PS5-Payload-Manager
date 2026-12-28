@@ -38,10 +38,7 @@ MANIFEST_HEADER := include/assets_cache_appcache.h
 FRONTEND_MANIFEST := frontend/dist/cache.appcache
 FAVICON_SVG_HEADER := include/assets_favicon_svg.h
 ICON_PNG_HEADER := include/assets_icon_png.h
-BUNDLE_HEADERS := include/assets_bundle_nanodns.h include/assets_bundle_monitor.h \\
-                  include/assets_bundle_fan_65.h include/assets_bundle_fan_70.h \\
-                  include/assets_bundle_fan_75.h include/assets_bundle_fan_80.h \\
-                  include/assets_bundle_fan_85.h include/assets_bundle_fan_reset.h
+BUNDLE_HEADERS := include/assets_bundle_nanodns.h include/assets_bundle_monitor.h include/assets_bundle_fan_65.h include/assets_bundle_fan_70.h include/assets_bundle_fan_75.h include/assets_bundle_fan_80.h include/assets_bundle_fan_85.h include/assets_bundle_fan_reset.h
 
 
 
