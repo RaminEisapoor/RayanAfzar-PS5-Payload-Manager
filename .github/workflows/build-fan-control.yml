@@ -32,6 +32,9 @@ jobs:
             test -s /tmp/fan_target/dist/fan_target_85c.elf
             mkdir -p /src/dist/fan-control
             cp /tmp/fan_target/dist/* /src/dist/fan-control/
+            make -C /tmp/fan_target PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk TARGETS=91 CFLAGS="-std=c11 -Wall -Wextra -Werror -O2 -DFANTARGET_SMOKE_LOOPS=1"
+            test -s /tmp/fan_target/dist/fan_target_91c.elf
+            cp /tmp/fan_target/dist/fan_target_91c.elf /src/dist/fan-control/fan_target_reset.elf
             cp /tmp/fan_target/README.md /src/dist/fan-control/UPSTREAM-README.md
             cp /tmp/fan_target/LICENSE /src/dist/fan-control/LICENSE
           '
