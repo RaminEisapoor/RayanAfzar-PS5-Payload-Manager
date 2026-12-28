@@ -818,22 +818,6 @@ function App() {
           </nav>
 
           <div className="pt-5 border-t border-white/10">
-            {sidebarExpanded && (
-              <a href="https://www.rayanafzar.org" target="_blank" rel="noopener noreferrer"
-                className="ra-promo-card mb-4 block rounded-2xl p-4 no-underline"
-                aria-label="Rayan Afzar official website">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="ra-promo-kicker">POWERED BY</span>
-                  <Globe className="w-4 h-4 text-ps-blue" />
-                </div>
-                <div className="mt-2 text-lg font-black tracking-wide text-white">RAYAN <span className="text-ps-blue">AFZAR</span></div>
-                <div className="mt-1 text-xs font-medium text-cyan-100/70">راهکارهای حرفه‌ای، تجربه‌ای بهتر</div>
-                <div className="mt-3 flex items-center justify-between border-t border-cyan-200/10 pt-3">
-                  <span className="text-xs font-bold text-ps-blue">www.rayanafzar.org</span>
-                  <span className="text-[10px] text-white/45">VISIT WEBSITE ↗</span>
-                </div>
-              </a>
-            )}
             <NavButton
               sidebar
               sidebarExpanded={sidebarExpanded}
