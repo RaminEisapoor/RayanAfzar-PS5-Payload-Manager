@@ -40,7 +40,7 @@ static int install_service(const BundledService *service) {
     static const unsigned char elf_magic[4] = {0x7f, 'E', 'L', 'F'};
     if (!service || !service->data || service->size < sizeof(elf_magic) ||
         memcmp(service->data, elf_magic, sizeof(elf_magic)) != 0) {
-        pldmgr_log("[PLDMGR] Bundled service is missing or invalid: %s\\n",
+        pldmgr_log("[PLDMGR] Bundled service is missing or invalid: %s\n",
                    service && service->filename ? service->filename : "(unknown)");
         return -1;
     }
@@ -67,11 +67,11 @@ static int install_service(const BundledService *service) {
         slot, sizeof(slot));
     unlink(temporary);
     if (result) {
-        pldmgr_log("[PLDMGR] Could not stage bundled service %s: %s\\n",
+        pldmgr_log("[PLDMGR] Could not stage bundled service %s: %s\n",
                    service->filename, message);
         return -1;
     }
-    pldmgr_log("[PLDMGR] Offline service ready: %s (%s)\\n",
+    pldmgr_log("[PLDMGR] Offline service ready: %s (%s)\n",
                service->filename, slot);
     return 0;
 }
