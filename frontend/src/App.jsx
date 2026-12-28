@@ -802,7 +802,10 @@ function App() {
               <div className="p-2 bg-ps-blue rounded-xl">
                 <LogoIcon className="w-6 h-6 text-white" />
               </div>
-              <span className="text-2xl font-bold tracking-tight text-white">PLDMGR</span>
+              <div className="flex flex-col leading-none">
+                <span className="text-xl font-black tracking-[0.12em] text-white">RAYAN <span className="text-ps-blue">AFZAR</span></span>
+                <span className="mt-1 text-[9px] font-bold tracking-[0.22em] text-cyan-100/55 uppercase">PS5 Payload Manager</span>
+              </div>
             </div>
           </div>
 
@@ -814,7 +817,23 @@ function App() {
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} />
           </nav>
 
-          <div className="pt-6 border-t border-white/5">
+          <div className="pt-5 border-t border-white/10">
+            {sidebarExpanded && (
+              <a href="https://www.rayanafzar.org" target="_blank" rel="noopener noreferrer"
+                className="ra-promo-card mb-4 block rounded-2xl p-4 no-underline"
+                aria-label="Rayan Afzar official website">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="ra-promo-kicker">POWERED BY</span>
+                  <Globe className="w-4 h-4 text-ps-blue" />
+                </div>
+                <div className="mt-2 text-lg font-black tracking-wide text-white">RAYAN <span className="text-ps-blue">AFZAR</span></div>
+                <div className="mt-1 text-xs font-medium text-cyan-100/70">راهکارهای حرفه‌ای، تجربه‌ای بهتر</div>
+                <div className="mt-3 flex items-center justify-between border-t border-cyan-200/10 pt-3">
+                  <span className="text-xs font-bold text-ps-blue">www.rayanafzar.org</span>
+                  <span className="text-[10px] text-white/45">VISIT WEBSITE ↗</span>
+                </div>
+              </a>
+            )}
             <NavButton
               sidebar
               sidebarExpanded={sidebarExpanded}
@@ -825,6 +844,11 @@ function App() {
               className={view === 'donate' ? "bg-red-600" : "text-red-500 hover:bg-red-600/10"}
               isDonate
             />
+            {!sidebarExpanded && (
+              <a href="https://www.rayanafzar.org" target="_blank" rel="noopener noreferrer"
+                title="www.rayanafzar.org" aria-label="Rayan Afzar website"
+                className="mt-4 flex h-10 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-400/5 text-[10px] font-black tracking-wider text-ps-blue">RA</a>
+            )}
           </div>
         </div>
       </aside>
