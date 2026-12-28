@@ -1059,7 +1059,7 @@ function App() {
                           </select>
                         </div>
                         <button className="ra-service-action" onClick={() => fanProcess ? fanResetPayload ? launchService(fanResetPayload, 'Restore default 91°C fan target') : navigate('storage') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
-                          {fanProcess ? fanResetPayload ? 'RESET 91°' : 'GET RESET' : selectedFanTarget?.item ? 'APPLY' : 'INSTALL'}
+                          {fanProcess ? fanResetPayload ? 'RESET 91°' : 'ADD RESET' : selectedFanTarget?.item ? 'APPLY' : 'ADD FILE'}
                         </button>
                       </article>
                       <article className="ra-service-card">
