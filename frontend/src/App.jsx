@@ -1022,6 +1022,7 @@ function App() {
                     item: dashboardItems.find(item => new RegExp("fan_target_" + target + "c\\.elf", "i").test(item.filename || item.name || ""))
                   }))
                   const selectedFanTarget = fanTargets.find(entry => entry.target === fanTargetSelection)
+                  const fanResetPayload = dashboardItems.find(item => /fan_target_reset\.elf/i.test(item.filename || item.name || ''))
                   const fanProcess = runningProcesses.find(proc => /fan_target\.elf/i.test(proc.name || ''))
                   const monitorProcess = runningProcesses.find(proc => /ps5-exporter\.elf/i.test(proc.name || ''))
                   const nanoDnsProcess = runningProcesses.find(proc => /nanodns\.elf/i.test(proc.name || ''))
@@ -1057,8 +1058,8 @@ function App() {
                             {fanTargets.map(entry => <option key={entry.target} value={entry.target}>{entry.target}°C target{entry.item ? '' : ' · not installed'}</option>)}
                           </select>
                         </div>
-                        <button className="ra-service-action" onClick={() => fanProcess ? stopService(fanProcess, 'Fan control') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
-                          {fanProcess ? 'STOP' : selectedFanTarget?.item ? 'APPLY' : 'INSTALL'}
+                        <button className="ra-service-action" onClick={() => fanProcess ? fanResetPayload ? launchService(fanResetPayload, 'Restore default 91°C fan target') : navigate('storage') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
+                          {fanProcess ? fanResetPayload ? 'RESET 91°' : 'GET RESET' : selectedFanTarget?.item ? 'APPLY' : 'INSTALL'}
                         </button>
                       </article>
                       <article className="ra-service-card">
