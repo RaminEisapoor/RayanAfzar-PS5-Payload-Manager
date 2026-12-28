@@ -1051,13 +1051,13 @@ function App() {
                       addToast('Could not stop ' + name, 'error')
                     }
                   }
-                  return <section className="ra-services-panel">
-                    <div className="ra-services-heading">
-                      <div><div className="ra-eyebrow">/// NETWORK &amp; SYSTEM SERVICES</div><h2>INTEGRATED SERVICE CENTER</h2></div>
-                      <span className="ra-services-caption">ONE CONSOLE · ONE CONTROL PANEL</span>
-                    </div>
-                    <div className="ra-service-grid">
-                      <article className="ra-service-card ra-fan-service">
+                  return <div className="ra-services-stack">
+                    <section className="ra-services-panel ra-fan-panel">
+                      <div className="ra-services-heading">
+                        <div><div className="ra-eyebrow">/// THERMAL MANAGEMENT</div><h2>FAN CONTROL</h2></div>
+                        <span className="ra-services-caption">AUTOMATIC FAN CURVE</span>
+                      </div>
+                      <div className="ra-service-grid ra-service-grid-single"><article className="ra-service-card ra-fan-service">
                         <div className="ra-service-icon fan-icon"><Activity /></div>
                         <div className="ra-service-main">
                           <div className="ra-service-title">FAN CONTROL CENTER</div>
@@ -1070,8 +1070,15 @@ function App() {
                         <button className="ra-service-action" onClick={() => fanProcess ? fanResetPayload ? launchService(fanResetPayload, 'Restore default 91°C fan target') : navigate('storage') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
                           {fanProcess ? fanResetPayload ? 'RESET 91°' : 'ADD RESET' : selectedFanTarget?.item ? 'APPLY' : 'ADD FILE'}
                         </button>
-                      </article>
-                      <article className="ra-service-card">
+                      </article></div>
+                      <p className="ra-services-note">Fan profiles adjust the automatic target temperature (65–85°C); they do not force a fixed RPM. The 91°C profile restores the PS5 default target.</p>
+                    </section>
+                    <section className="ra-services-panel ra-monitor-panel">
+                      <div className="ra-services-heading">
+                        <div><div className="ra-eyebrow">/// HARDWARE TELEMETRY</div><h2>PS5 SYSTEM MONITOR</h2></div>
+                        <span className="ra-services-caption">LIVE DEVICE METRICS</span>
+                      </div>
+                      <div className="ra-service-grid ra-service-grid-single"><article className="ra-service-card">
                         <div className="ra-service-icon monitor-icon"><Activity /></div>
                         <div className="ra-service-main">
                           <div className="ra-service-title">PS5 SYSTEM MONITOR</div>
@@ -1081,8 +1088,14 @@ function App() {
                         <button className="ra-service-action"  onClick={() => monitorProcess ? stopService(monitorProcess, 'System Monitor') : launchService(monitorPayload, 'PS5 System Monitor')}>
                           {monitorProcess ? 'STOP' : monitorPayload ? 'START' : 'INSTALL'}
                         </button>
-                      </article>
-                      <article className="ra-nanodns-card">
+                      </article></div>
+                    </section>
+                    <section className="ra-services-panel ra-dns-panel">
+                      <div className="ra-services-heading">
+                        <div><div className="ra-eyebrow">/// NETWORK SERVICE</div><h2>nanoDNS</h2></div>
+                        <span className="ra-services-caption">ONE-TOUCH DNS PROXY</span>
+                      </div>
+                      <div className="ra-service-grid ra-service-grid-single"><article className="ra-nanodns-card">
                         <button className={'ra-nanodns-toggle ' + (nanoDnsProcess ? 'is-on' : 'is-off')}
                           disabled={!nanoDnsProcess && !nanoDnsPayload}
                           onClick={() => nanoDnsProcess ? stopService(nanoDnsProcess, 'nanoDNS') : launchService(nanoDnsPayload, 'nanoDNS')}>
@@ -1090,10 +1103,9 @@ function App() {
                           <span className="ra-nanodns-label">nanoDNS</span>
                           <span className="ra-nanodns-state"><i />{nanoDnsProcess ? 'ON' : 'OFF'}</span>
                         </button>
-                      </article>
-                    </div>
-                    <p className="ra-services-note">Fan profiles change the automatic controller target (65–85°C); they do not force a fixed RPM. Start with 85°C if unsure. nanoDNS uses /data/nanodns/nanodns.ini; review exceptions before filtering PlayStation domains.</p>
-                  </section>
+                      </article></div>
+                    </section>
+                  </div>
                 })()}
                 <div className="ra-section-heading">
                   <div><span className="ra-section-icon"><Package className="w-5 h-5" /></span><div><h2>{t("app.mission.payload_library", "PAYLOAD LIBRARY")}</h2><p>{t("app.mission.library_subtitle", "Your installed tools, ready for deployment")}</p></div></div>
