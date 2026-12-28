@@ -828,11 +828,6 @@ function App() {
               className={view === 'donate' ? "bg-red-600" : "text-red-500 hover:bg-red-600/10"}
               isDonate
             />
-            {!sidebarExpanded && (
-              <a href="https://www.rayanafzar.org" target="_blank" rel="noopener noreferrer"
-                title="www.rayanafzar.org" aria-label="Rayan Afzar website"
-                className="mt-4 flex h-10 items-center justify-center rounded-xl border border-cyan-300/20 bg-cyan-400/5 text-[10px] font-black tracking-wider text-ps-blue">RA</a>
-            )}
           </div>
         </div>
       </aside>
