@@ -487,7 +487,7 @@ int repository_bootstrap_self_update_from_usb(void) {
         }
         fsync(dir_fd);
         close(dir_fd);
-        pldmgr_log("[PLDMGR] First-run self-update staged from %s (v%s).\\n", source_path, version);
+        pldmgr_log("[PLDMGR] First-run self-update staged from %s (v%s).\n", source_path, version);
         return 1;
     }
     return 0;
