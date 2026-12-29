@@ -37,9 +37,10 @@
 
 #define ROUTE_PROCESSES_LIST "/processes_list"
 #define ROUTE_PROCESS_KILL "/process_kill"
+#define ROUTE_OVERLAY_CONTROL "/overlay_control"
 #define ROUTE_HISTORY_LIST "/history_list"
 
-#define MENU_VERSION "0.7.2"
+#define MENU_VERSION "0.8.0"
 #define AUTOLOAD_CONFIG_PATH "/data/pldmgr/autoload.txt"
 #define FAVORITES_CONFIG_PATH "/data/pldmgr/favorites.txt"
 #define PLDMGR_CONFIG_PATH "/data/pldmgr/pldmgr_config.txt"
