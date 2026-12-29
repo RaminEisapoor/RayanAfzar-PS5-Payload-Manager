@@ -1,66 +1,57 @@
 <p align="center">
  <img src="./assets/icon0.png" width="128" />
 </p>
-<h1 align="center">RAYAN AFZAR PS5 Payload Manager</h1>
+<h1 align="center">مدیر پیلود PS5 — RAYAN AFZAR</h1>
 
-<p align="center">A modern, web-based dashboard to easily manage, import, and automatically load payloads on your PS5.</p>
-
+<p align="center">داشبورد وب برای مدیریت، نصب، اجرا و به‌روزرسانی پیلودهای پلی‌استیشن ۵؛ قابل استفاده از خود کنسول، موبایل و رایانه.</p>
 
 <p align="center">
- <img src="./pldmgr_screenshot.png" width="600" />
+ <img src="./pldmgr_screenshot.png" width="600" alt="نمای محیط مدیر پیلود RAYAN AFZAR" />
 </p>
 
-## Features
-- **Web-Based Interface**: A modern dashboard to manage payloads from your PC, phone, or the PS5 itself.
-- **Import Payloads**: Easily add new payloads from a USB drive or download them from the cloud repository.
-- **Automated Startup**: Set up a list of payloads to load automatically whenever you start the manager.
-- **Home Screen Shortcut**: Installs a dedicated "Payload Manager" app icon to your PS5 home screen for quick access.
-- **Favorites and Process Management**: Keep favorite payloads at hand, inspect active processes, and terminate eligible processes.
-- **Optional In-Game Overlay**: Bundled PrefBar displays FPS, temperatures, CPU/GPU, RAM/VRAM, and fan telemetry over games. It is off by default and can be started or gracefully stopped from the dashboard; no internet is required after installation. Firmware compatibility depends on the PrefBar release.
+## امکانات برنامه
 
+- **داشبورد مرکزی:** مشاهدهٔ پیلودهای نصب‌شده، دسترسی سریع به ابزارها و مدیریت موارد دلخواه.
+- **مخزن آنلاین پیلودها:** دریافت فهرست پیلودها و نسخه‌های موجود از کاتالوگ؛ مشاهدهٔ توضیحات، منبع و اطلاعات هر مورد.
+- **نصب و واردکردن فایل:** افزودن فایل‌های ELF و BIN از حافظهٔ USB یا دریافت از مخزن آنلاین و انتقال امن به حافظهٔ داخلی.
+- **اجرای پیلودها:** اجرای مستقیم پیلودهای نصب‌شده از محیط وب برنامه.
+- **اجرای خودکار (Autoload):** ساخت صفی از پیلودها تا هنگام شروع مدیر پیلود به‌ترتیب اجرا شوند؛ امکان تعیین تأخیر شروع و مکث بین موارد.
+- **مدیریت علاقه‌مندی‌ها:** نگه‌داشتن ابزارهای پرکاربرد در دسترس و مرتب‌سازی داشبورد.
+- **مدیریت منابع چندگانه:** افزودن، حذف و مرتب‌سازی مخازن شخص ثالث و استفاده از چند کاتالوگ.
+- **فرایندهای فعال:** مشاهدهٔ فرایندهای سیستم و توقف فرایندهای قابل‌کنترل؛ فرایندهای حیاتی محافظت می‌شوند.
+- **گزارش‌ها و عیب‌یابی:** مشاهدهٔ گزارش فعالیت‌ها و خطاها برای بررسی وضعیت برنامه.
+- **نمایشگر داخل بازی PrefBar:** در صورت پشتیبانی نسخهٔ PrefBar، نمایش FPS، دما، وضعیت CPU/GPU، RAM/VRAM و فن روی تصویر بازی. این قابلیت به‌صورت پیش‌فرض خاموش است و پس از نصب برای اجرا به اینترنت نیاز ندارد.
+- **میانبر صفحهٔ اصلی PS5:** نصب آیکون اختصاصی مدیر پیلود برای دسترسی سریع.
+- **به‌روزرسانی خودکار مدیر:** بررسی نسخهٔ رسمی RAYAN AFZAR و دریافت نسخهٔ جدید؛ نصب به‌صورت مرحله‌ای و اعمال در اجرای بعدی.
+- **رابط چندزبانه:** پشتیبانی از زبان‌های مختلف، از جمله فارسی.
 
-## Installation
+## نصب و اجرا
 
-### Using an Autoloader (Recommended)
-It is highly recommended to use **Payload Manager** together with an **Autoloader**:
+### با Autoloader
+استفاده از مدیر پیلود همراه با یک Autoloader توصیه می‌شود:
 
 [Y2JB](https://github.com/itsPLK/ps5-y2jb-autoloader) | [BD-JB](https://github.com/itsPLK/ps5-bdjb-autoloader) | [Lua](https://github.com/itsPLK/ps5-lua-autoloader)
 
-`pldmgr.elf` is already included as the default payload in the latest versions of the Autoloaders linked above.
+در نسخه‌های جدید این Autoloaderها، فایل `pldmgr.elf` به‌صورت پیش‌فرض گنجانده شده است. در نسخه‌های قدیمی‌تر می‌توانید فایل را در پوشهٔ `autoload` قرار دهید و نام آن را به‌عنوان ورودی در `autoload.txt` اضافه کنید.
 
-If you are using an older version and don't want to update the entire autoloader, you can simply:
-1. Place `pldmgr.elf` into your `autoload` directory.
-2. Add `pldmgr.elf` as the only entry in your `autoload.txt` config file.
+### اجرای دستی
+فایل ELF نسخهٔ جدید را از صفحهٔ انتشار دریافت کرده و مانند سایر پیلودها با لودر سازگار اجرا کنید:
 
-### Standalone / Manual Loading
-You can also manually load the manager like any other `.elf` file. Grab the latest version from the [Releases](https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases) page.
+[دریافت آخرین نسخهٔ RAYAN AFZAR](https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases)
 
-## Autoload
-The **Autoload** tab runs a sequence of payloads every time Payload Manager starts.
+## تنظیم اجرای خودکار
+در بخش «اجرای خودکار» می‌توانید ترتیب اجرای پیلودها را تعیین کنید. گزینهٔ تأخیر شروع، زمان انتظار پیش از اجرای صف را مشخص می‌کند و گزینهٔ افزودن تأخیر، بین دو پیلود مکث ایجاد می‌کند. اگر `elfldr` در صف قرار دارد، آن را در انتهای فهرست بگذارید یا پس از آن چند ثانیه تأخیر اضافه کنید تا لودر جدید فرصت شروع داشته باشد.
 
-- **Autoload Delay** (in Settings) is the wait *before* the sequence starts.
-- **Add Delay** inserts a pause *between* two entries, for payloads that need time to start before the next one is sent.
+## مخازن سفارشی
+می‌توانید مخازن پیلود شخص ثالث را اضافه کنید. راهنمای ساخت و میزبانی فایل JSON در [راهنمای مخازن سفارشی](CUSTOM_REPOSITORIES.md) آمده است.
 
-**If `elfldr` is in your autoload list**, put it at the end of the list or add a delay of a few seconds right after it. Launching `elfldr` replaces the loader that is already running, and the new one needs a moment to start. Payloads sent during that moment can fail. You only need `elfldr` in the list if you want to send payloads remotely from other devices.
+## ترجمه‌ها
+برای گزارش ایراد ترجمه یا مشارکت در بهبود زبان‌ها، [راهنمای ترجمه‌ها](TRANSLATIONS.md) را ببینید.
 
-## Custom Repositories
-You can add third-party payload repositories to the manager. To learn how to create your own repository JSON and host it, see the [Custom Repositories Guide](CUSTOM_REPOSITORIES.md).
+## نسخه و هویت پروژه
+این نسخه با برند **RAYAN AFZAR** نگهداری می‌شود و بر پایهٔ پروژهٔ [PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager) است. مجوزها، اعلان‌های حق نشر و اعتبار مشارکت‌کنندگان اصلی حفظ شده‌اند.
 
-## Translations
-RAYAN AFZAR PS5 Payload Manager supports multiple languages. For the list of supported languages, how to report translation issues or suggest improvements, and past community translators, see [TRANSLATIONS.md](TRANSLATIONS.md).
-
-## Credits
-- [John Törnblom](https://github.com/john-tornblom) - for the [PS5 Payload SDK](https://github.com/ps5-payload-dev/sdk) and homebrew samples used as reference.
-- [All contributors](https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/graphs/contributors) - for their contributions to the project.
-- Everyone else contributing to the PS5 homebrew scene.
-
-## Donations
-If you'd like to support my work, please check out the [DONATE.md](DONATE.md) file.
-
-## Development
-For build instructions and deployment details, see [DEVELOPMENT.md](DEVELOPMENT.md).
-
-
-## RAYAN AFZAR Edition
-
-This community edition is maintained under the **RAYAN AFZAR** brand and is based on [the original PS5 Payload Manager](https://github.com/itsPLK/ps5-payload-manager). Original licensing, copyright notices, and third-party attributions are retained.
+## اعتبارها
+- [John Törnblom](https://github.com/john-tornblom) برای PS5 Payload SDK و نمونه‌کدهای Homebrew.
+- [مشارکت‌کنندگان پروژه](https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/graphs/contributors)
+- جامعهٔ توسعه‌دهندگان Homebrew پلی‌استیشن ۵.
