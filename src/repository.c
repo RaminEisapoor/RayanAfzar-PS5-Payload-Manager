@@ -418,6 +418,82 @@ done:
 }
 
 
+/* First-run bootstrap: persist the manager ELF supplied at the root of a USB drive.
+ * ElNino's bundled manager runs on every jailbreak; its normal startup handoff then
+ * discovers this staged copy and transfers control to it on subsequent boots. */
+int repository_bootstrap_self_update_from_usb(void) {
+    char source_path[128];
+    for (int usb = 0; usb < 8; usb++) {
+        snprintf(source_path, sizeof(source_path), "/mnt/usb%d/pldmgr.elf", usb);
+        int source_fd = open(source_path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+        if (source_fd < 0) continue;
+
+        char version[64];
+        int invalid = repository_self_update_version_fd(source_fd, version, sizeof(version)) ||
+            slot_version_compare(version, MENU_VERSION) < 0;
+        if (invalid) { close(source_fd); continue; }
+
+        const char *v = version + (version[0] == 'v' || version[0] == 'V');
+        char folder[768], filename[128], target[1024];
+        snprintf(folder, sizeof(folder), "%s/pldmgr", PAYLOADS_STORAGE_DIR);
+        snprintf(filename, sizeof(filename), "pldmgr_v%s.elf", v);
+        snprintf(target, sizeof(target), "%s/%s", folder, filename);
+
+        int existing_fd = slot_open_self_update(target);
+        if (existing_fd >= 0) {
+            char existing_version[64];
+            int keep_existing = !repository_self_update_version_fd(existing_fd, existing_version, sizeof(existing_version)) &&
+                slot_version_compare(existing_version, version) >= 0;
+            close(existing_fd);
+            if (keep_existing) { close(source_fd); return 0; }
+        }
+
+        if (mkdir(PAYLOADS_STORAGE_DIR, 0755) && errno != EEXIST) { close(source_fd); continue; }
+        if (mkdir(folder, 0755) && errno != EEXIST) { close(source_fd); continue; }
+        char temp_path[768];
+        snprintf(temp_path, sizeof(temp_path), "%s/.bootstrap-XXXXXX", PAYLOADS_STORAGE_DIR);
+        int temp_fd = mkstemp(temp_path);
+        if (temp_fd < 0) { close(source_fd); continue; }
+
+        int copy_error = 0;
+        char buffer[16384];
+        for (;;) {
+            ssize_t n = read(source_fd, buffer, sizeof(buffer));
+            if (n == 0) break;
+            if (n < 0) { if (errno == EINTR) continue; copy_error = 1; break; }
+            ssize_t offset = 0;
+            while (offset < n) {
+                ssize_t written = write(temp_fd, buffer + offset, (size_t)(n - offset));
+                if (written < 0 && errno == EINTR) continue;
+                if (written <= 0) { copy_error = 1; break; }
+                offset += written;
+            }
+            if (copy_error) break;
+        }
+        close(source_fd);
+        if (!copy_error && fsync(temp_fd)) copy_error = 1;
+
+        char copied_version[64];
+        if (!copy_error && (repository_self_update_version_fd(temp_fd, copied_version, sizeof(copied_version)) ||
+            slot_version_compare(copied_version, version))) copy_error = 1;
+        close(temp_fd);
+
+        if (copy_error) { unlink(temp_path); continue; }
+        int dir_fd = open(folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+        if (dir_fd < 0 || renameat(AT_FDCWD, temp_path, dir_fd, filename)) {
+            if (dir_fd >= 0) close(dir_fd);
+            unlink(temp_path);
+            continue;
+        }
+        fsync(dir_fd);
+        close(dir_fd);
+        pldmgr_log("[PLDMGR] First-run self-update staged from %s (v%s).\\n", source_path, version);
+        return 1;
+    }
+    return 0;
+}
+
+
 /* Stage a locally uploaded, versioned manager ELF for the existing startup handoff.
  * The upload route is same-origin protected; ELF magic and embedded version remain mandatory. */
 int repository_stage_local_self_update(const char *part_path) {
