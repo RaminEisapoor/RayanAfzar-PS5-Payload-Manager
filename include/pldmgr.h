@@ -40,7 +40,7 @@
 #define ROUTE_OVERLAY_CONTROL "/overlay_control"
 #define ROUTE_HISTORY_LIST "/history_list"
 
-#define MENU_VERSION "0.8.5"
+#define MENU_VERSION "0.8.4"
 #define AUTOLOAD_CONFIG_PATH "/data/pldmgr/autoload.txt"
 #define FAVORITES_CONFIG_PATH "/data/pldmgr/favorites.txt"
 #define PLDMGR_CONFIG_PATH "/data/pldmgr/pldmgr_config.txt"
