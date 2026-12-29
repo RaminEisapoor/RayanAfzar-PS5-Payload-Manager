@@ -520,9 +520,17 @@ static int prefbar_send_shutdown(void) {
         sent += (size_t)n;
     }
     char response[512] = {0};
-    ssize_t received = recv(fd, response, sizeof(response) - 1, 0);
+    size_t received = 0;
+    while (received < sizeof(response) - 1) {
+        ssize_t n = recv(fd, response + received, sizeof(response) - 1 - received, 0);
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) break;
+        received += (size_t)n;
+        response[received] = '\0';
+        if (strstr(response, "\r\n\r\n")) break;
+    }
     close(fd);
-    if (received <= 0 || !strstr(response, "202 Accepted")) return -1;
+    if (!received || !strstr(response, "202 Accepted")) return -1;
     for (int i = 0; i < 60; i++) {
         if (!prefbar_is_running()) return 0;
         usleep(50000);
