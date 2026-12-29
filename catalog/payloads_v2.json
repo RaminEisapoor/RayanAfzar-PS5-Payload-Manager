@@ -1,6 +1,6 @@
 {
   "name": "PS5 Payloads",
-  "icons_url": "https://itsplk.github.io/ps5-payloads-mirror/icons.json",
+  "icons_url": "https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/icons.json",
   "payloads": [
     {
       "id": "ps5upload",
@@ -589,7 +589,7 @@
       "last_update": "2026-12-29",
       "version": "v0.8.6",
       "category": "Utilities & Tools",
-      "checksum": "db8fa34e4791fda7ee4feca54078dd5e5e92137612332f9fa399ead2969d2686",
+      "checksum": "ac8c8ae54e1faa4d03c13af1809d8fac11b28858eae5979f0ac80127dd4844cb",
       "author": "RAYAN AFZAR",
       "icon_key": "c23e2451b2ed8dec5f508e986e4cb5696ed594869916b6cf4505d7e11c3aa511"
     }
