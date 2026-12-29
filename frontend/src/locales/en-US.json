@@ -1,4 +1,9 @@
 {
+  "app.update.title": "Payload Manager update",
+  "app.update.available": "Version {{version}} is available from the official RAYAN AFZAR repository.",
+  "app.update.note": "Connect to the internet to download and install; the update applies on the next launch.",
+  "app.update.button": "Update",
+  "app.update.installing": "Updating...",
   "app.toasts.sequence_aborted": "Sequence Aborted",
   "app.toasts.launch_failed": "Launch failed",
   "app.toasts.payload_launched": "{{name}} launched",
