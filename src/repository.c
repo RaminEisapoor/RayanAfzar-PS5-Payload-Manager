@@ -48,8 +48,10 @@ int download_to_file_limited(const char *url, const char *out_path, size_t limit
 #define SET_OPTION(option, value) do { res = curl_easy_setopt(curl, option, value); if (res != CURLE_OK) goto finished; } while (0)
         SET_OPTION(CURLOPT_URL, url);
         SET_OPTION(CURLOPT_NOSIGNAL, 1L);
-        SET_OPTION(CURLOPT_CONNECTTIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 10L : 3L);
-        SET_OPTION(CURLOPT_TIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 60L : 5L);
+        /* PS5 network handshakes can be slow; catalog fetches need the same
+         * practical window as payload downloads or updates appear offline. */
+        SET_OPTION(CURLOPT_CONNECTTIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 10L : 15L);
+        SET_OPTION(CURLOPT_TIMEOUT, strcmp(url, REPOSITORY_SOURCE_URL) ? 60L : 45L);
         SET_OPTION(CURLOPT_WRITEFUNCTION, write_data);
         SET_OPTION(CURLOPT_WRITEDATA, &output);
         SET_OPTION(CURLOPT_USERAGENT, "pldmgr/1.0");
