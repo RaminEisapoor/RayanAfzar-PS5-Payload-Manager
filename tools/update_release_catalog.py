@@ -34,7 +34,7 @@ def main():
         catalog = json.load(response)
     if not isinstance(catalog.get("payloads"), list):
         raise SystemExit("upstream catalog has no payloads array")
-    catalog["icons_url"] = "https://itsplk.github.io/ps5-payloads-mirror/icons.json"
+    catalog["icons_url"] = "https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/icons.json"
     catalog["payloads"] = [p for p in catalog["payloads"] if p.get("id") != "pldmgr"]
     asset = f"https://github.com/{REPO}/releases/download/{args.tag}/pldmgr.elf"
     catalog["payloads"].append({
@@ -49,7 +49,8 @@ def main():
         "version": f"v{version}",
         "category": "Utilities & Tools",
         "checksum": args.sha256.lower(),
-        "author": "RAYAN AFZAR"
+        "author": "RAYAN AFZAR",
+        "icon_key": "c23e2451b2ed8dec5f508e986e4cb5696ed594869916b6cf4505d7e11c3aa511"
     })
     out = Path("catalog/payloads_v2.json")
     # Older concurrent release jobs must never replace a newer self-update entry.
