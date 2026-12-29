@@ -16,6 +16,7 @@
 - **Automated Startup**: Set up a list of payloads to load automatically whenever you start the manager.
 - **Home Screen Shortcut**: Installs a dedicated "Payload Manager" app icon to your PS5 home screen for quick access.
 - **Favorites and Process Management**: Keep favorite payloads at hand, inspect active processes, and terminate eligible processes.
+- **Optional In-Game Overlay**: Bundled PrefBar displays FPS, temperatures, CPU/GPU, RAM/VRAM, and fan telemetry over games. It is off by default and can be started or gracefully stopped from the dashboard; no internet is required after installation. Firmware compatibility depends on the PrefBar release.
 
 
 ## Installation
