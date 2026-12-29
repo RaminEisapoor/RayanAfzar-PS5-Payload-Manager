@@ -1,6 +1,6 @@
 diff --git a/web/backend/web_server.cpp b/web/backend/web_server.cpp
 --- a/web/backend/web_server.cpp
 +++ b/web/backend/web_server.cpp
-@@ -1,1 +1,1 @@
+@@ -1038,1 +1038,1 @@
 -    address.sin_addr.s_addr = htonl(INADDR_ANY);
 +    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
