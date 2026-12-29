@@ -215,7 +215,7 @@ int config_handle_set_json(const char *json) {
     PldmgrConfig cfg;
     int result = read_config(&cfg);
     int *fields[] = {&cfg.autoload_enabled, &cfg.auto_browser_open, &cfg.autoload_delay,
-        &cfg.scan_usb_payloads, &cfg.auto_install_app, &cfg.multi_sources_enabled, &cfg.kill_disc_player, &cfg.show_dashboard_icons, &cfg.autoload_return_to_dashboard, &cfg.autoload_return_home, &cfg.payload_api_enabled};
+        &cfg.scan_usb_payloads, &cfg.auto_install_app, &cfg.auto_fan_control, &cfg.multi_sources_enabled, &cfg.kill_disc_player, &cfg.show_dashboard_icons, &cfg.autoload_return_to_dashboard, &cfg.autoload_return_home, &cfg.payload_api_enabled};
     for (size_t i = 0; i < SETTING_COUNT; i++) if (update.seen & (1u << i)) *fields[i] = update.values[i];
     /* Validate the entire request before any write. Individual files publish
      * atomically; on I/O failure prior successful file publications remain.
