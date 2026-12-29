@@ -15,7 +15,8 @@ import {
   Trash2,
   Wifi,
   Activity,
-  ShieldCheck
+  ShieldCheck,
+  Gauge
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -49,6 +50,7 @@ import MoveFromUsbView from './components/views/MoveFromUsbView'
 import LogViewer from './components/views/LogViewer'
 import ManageSourcesView from './components/views/ManageSourcesView'
 import ActiveProcessesView from './components/views/ActiveProcessesView'
+import GameMonitorView from './components/views/GameMonitorView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
@@ -874,6 +876,7 @@ function App() {
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("app.nav.storage", "Get Payloads")} />
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} />
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Active Processes")} />
+            <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'monitor'} onClick={() => navigate('monitor')} icon={Gauge} label={t("app.nav.monitor", "Game Monitor")} />
             <NavButton sidebar sidebarExpanded={sidebarExpanded} active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} />
           </nav>
 
@@ -889,6 +892,7 @@ function App() {
         <NavButton showSeparator active={view === 'storage'} onClick={() => navigate('storage')} icon={Database} label={t("app.nav.storage", "Get Payloads")} mobileLabel={t("app.nav.manage_mobile", "Get")} />
         <NavButton showSeparator active={view === 'autoload'} onClick={() => navigate('autoload')} icon={RefreshCw} label={t("app.nav.autoload", "Autoload")} mobileLabel={t("app.nav.auto_mobile", "Auto")} />
         <NavButton showSeparator active={view === 'processes'} onClick={() => navigate('processes')} icon={Cpu} label={t("app.nav.processes", "Active Processes")} mobileLabel={t("app.nav.processes_mobile", "Processes")} />
+        <NavButton showSeparator active={view === 'monitor'} onClick={() => navigate('monitor')} icon={Gauge} label={t("app.nav.monitor", "Game Monitor")} mobileLabel={t("app.nav.monitor", "Monitor")} />
         <NavButton showSeparator active={view === 'settings'} onClick={() => navigate('settings')} icon={Settings} label={t("app.nav.settings", "Settings")} mobileLabel={t("app.nav.settings", "Settings")} />
       </nav>
 
@@ -1360,6 +1364,10 @@ function App() {
               addToast={addToast}
               showConfirm={showConfirm}
             />
+          )}
+
+          {view === 'monitor' && (
+            <GameMonitorView metrics={systemMetrics} online={metricsOnline} updatedAt={metricsUpdatedAt} />
           )}
 
           {view === 'processes' && (
