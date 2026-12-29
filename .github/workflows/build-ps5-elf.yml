@@ -44,6 +44,11 @@ jobs:
             test -s /tmp/ps5-exporter/ps5-exporter.elf
             cp /tmp/ps5-exporter/ps5-exporter.elf /src/dist/bundled/ps5-exporter.elf
 
+            git clone --depth 1 --branch v0.4.2 https://github.com/X1NONs/PrefBar.git /tmp/PrefBar
+            make -C /tmp/PrefBar payload
+            test -s /tmp/PrefBar/dist/Prefbar_V0.4.2.elf
+            cp /tmp/PrefBar/dist/Prefbar_V0.4.2.elf /src/dist/bundled/prefbar.elf
+
             git clone --depth 1 https://github.com/drakmor/fan_target.git /tmp/fan_target
             make -C /tmp/fan_target clean all PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
             for target in 65 70 75 80 85; do
@@ -59,6 +64,7 @@ jobs:
         run: |
           python3 tools/gen_assets.py dist/bundled/nanodns.elf include/assets_bundle_nanodns.h bundle_nanodns
           python3 tools/gen_assets.py dist/bundled/ps5-exporter.elf include/assets_bundle_monitor.h bundle_monitor
+          python3 tools/gen_assets.py dist/bundled/prefbar.elf include/assets_bundle_prefbar.h bundle_prefbar
           for target in 65 70 75 80 85; do
             python3 tools/gen_assets.py "dist/bundled/fan_target_t${target}c.elf" "include/assets_bundle_fan_${target}.h" "bundle_fan_${target}"
           done
