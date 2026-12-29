@@ -944,13 +944,9 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         char *resp_buf;
         if (!alloc_response_buffer(&resp_buf))
             return send_out_of_memory(conn);
-        PldmgrConfig cfg;
-        config_read(&cfg);
-        size_t len;
-        if (cfg.multi_sources_enabled)
-            len = sources_multi_repository_list_json(resp_buf, RESPONSE_BUFFER_SIZE, 0);
-        else
-            len = repository_list_json(resp_buf, RESPONSE_BUFFER_SIZE, 0);
+        /* The source-aware serializer also supports single-source mode and
+         * attaches icons_revision so the frontend can hydrate payload artwork. */
+        size_t len = sources_multi_repository_list_json(resp_buf, RESPONSE_BUFFER_SIZE, 0);
         if (!len || len >= RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
@@ -958,13 +954,8 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         char *resp_buf;
         if (!alloc_response_buffer(&resp_buf))
             return send_out_of_memory(conn);
-        PldmgrConfig cfg;
-        config_read(&cfg);
-        size_t len2;
-        if (cfg.multi_sources_enabled)
-            len2 = sources_multi_repository_list_json(resp_buf, RESPONSE_BUFFER_SIZE, 1);
-        else
-            len2 = repository_list_json(resp_buf, RESPONSE_BUFFER_SIZE, 1);
+        /* Keep refresh responses on the same icon-aware serialization path. */
+        size_t len2 = sources_multi_repository_list_json(resp_buf, RESPONSE_BUFFER_SIZE, 1);
         if (!len2 || len2 >= RESPONSE_BUFFER_SIZE) return send_serialization_error(conn, resp_buf);
         resp = create_buffer_response(len2, (void *)resp_buf, MHD_RESPMEM_MUST_FREE);
         add_response_header(resp, "Content-Type", "application/json");
