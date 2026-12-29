@@ -3,16 +3,6 @@ name: Build RAYAN AFZAR PS5 Payload Manager
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "src/**"
-      - "include/**"
-      - "frontend/**"
-      - "Makefile"
-      - "Dockerfile.sdk"
-      - "build_deps.sh"
-      - ".github/workflows/build-ps5-elf.yml"
 
 permissions:
   contents: read
