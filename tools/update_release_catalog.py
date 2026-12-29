@@ -9,6 +9,13 @@ from pathlib import Path
 UPSTREAM = "https://raw.githubusercontent.com/itsPLK/ps5-payloads-mirror/main/payloads_v2.json"
 REPO = "RaminEisapoor/RayanAfzar-PS5-Payload-Manager"
 
+def version_tuple(value):
+    text = str(value or "").strip().lstrip("vV")
+    parts = text.split(".")
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
+        return (0, 0, 0)
+    return tuple(int(part) for part in parts)
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--tag", required=True)
@@ -45,6 +52,18 @@ def main():
         "author": "RAYAN AFZAR"
     })
     out = Path("catalog/payloads_v2.json")
+    # Older concurrent release jobs must never replace a newer self-update entry.
+    if out.exists():
+        try:
+            current_catalog = json.loads(out.read_text(encoding="utf-8"))
+            current_entry = next((p for p in current_catalog.get("payloads", [])
+                                  if isinstance(p, dict) and p.get("id") == "pldmgr"), None)
+            current_version = current_entry.get("version", "") if current_entry else ""
+            if version_tuple(current_version) > version_tuple(version):
+                print(f"Skipping stale catalog publication {args.tag}; current version is {current_version}")
+                return
+        except (OSError, ValueError, TypeError):
+            pass
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
