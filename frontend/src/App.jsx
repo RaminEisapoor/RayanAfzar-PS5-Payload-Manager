@@ -28,7 +28,7 @@ import { useRepository } from './contexts/RepositoryContext'
 
 // Utilities
 import { cn, isPS5, isSystemPayload, parsePayloadName, formatSourceTag } from './utils/helpers'
-import { slug } from './utils/versions'
+import { slug, compareVersions } from './utils/versions'
 import { resolveSourceDisplayName, isOfficialSource } from './utils/payloadStatus'
 
 // UI Components
@@ -54,10 +54,25 @@ import GameMonitorView from './components/views/GameMonitorView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
+const CURRENT_MANAGER_VERSION = '0.7.1'
+const OFFICIAL_MANAGER_SOURCE = 'https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/payloads_v2.json'
 
 function App() {
   const { t } = useTranslation();
-  const { getRepoEntry, findRepoEntryById, fetchRemote, clearCache, sources } = useRepository()
+  const { getRepoEntry, findRepoEntryById, fetchRemote, clearCache, sources, error: repositoryError } = useRepository()
+  // Retry the official catalog when connectivity returns; updates remain optional offline.
+  useEffect(() => {
+    const refreshWhenOnline = () => {
+      if (typeof navigator === 'undefined' || navigator.onLine !== false) fetchRemote(false)
+    }
+    window.addEventListener('online', refreshWhenOnline)
+    const timer = setInterval(refreshWhenOnline, 300000)
+    return () => {
+      window.removeEventListener('online', refreshWhenOnline)
+      clearInterval(timer)
+    }
+  }, [fetchRemote])
+
   const [items, setItems] = useState([])
   const [selfUpdate, setSelfUpdate] = useState(null)
   const [usbPayloads, setUsbPayloads] = useState([])
@@ -365,6 +380,13 @@ function App() {
 
     return list
   }, [items, usbPayloads])
+
+  const managerUpdateEntry = useMemo(() => {
+    if (repositoryError) return null
+    const entry = findRepoEntryById('pldmgr', OFFICIAL_MANAGER_SOURCE)
+    if (!entry || !entry.version || compareVersions(entry.version, CURRENT_MANAGER_VERSION) <= 0) return null
+    return entry
+  }, [findRepoEntryById, repositoryError, sources])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
@@ -1240,6 +1262,21 @@ function App() {
                     </button>
                   </div>
                 </div>
+                {managerUpdateEntry && !isManageMode && !isFavoriteEditMode && (
+                  <div className="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.07] p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 text-emerald-300 font-bold">
+                        <RefreshCw className="w-5 h-5" />
+                        <span>{t("app.update.title", "به‌روزرسانی مدیر پیلود")}</span>
+                      </div>
+                      <p className="mt-2 text-sm text-zinc-300">{t("app.update.available", "نسخه {{version}} از مخزن رسمی RAYAN AFZAR در دسترس است.", { version: managerUpdateEntry.version })}</p>
+                      <p className="mt-1 text-xs text-zinc-500">{t("app.update.note", "برای دانلود و نصب به اینترنت متصل شوید؛ به‌روزرسانی در اجرای بعدی اعمال می‌شود.")}</p>
+                    </div>
+                    <button type="button" onClick={() => handleInstall(managerUpdateEntry, managerUpdateEntry.source_id, managerUpdateEntry.source_url)} disabled={Boolean(installingPayloadId)} className="shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 text-white font-extrabold shadow-lg shadow-emerald-950/30 transition-colors">
+                      {installingPayloadId === 'pldmgr' ? t("app.update.installing", "در حال به‌روزرسانی...") : t("app.update.button", "به‌روزرسانی")}
+                    </button>
+                  </div>
+                )}
                 {loadingPayloads ? (
                   <div className={gridCols}>
                     {Array.from({ length: 4 }).map((_, i) => (
