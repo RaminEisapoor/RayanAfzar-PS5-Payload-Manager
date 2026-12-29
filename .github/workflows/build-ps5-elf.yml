@@ -1,6 +1,7 @@
 name: Build RAYAN AFZAR PS5 Payload Manager
 
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [main]
