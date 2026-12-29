@@ -93,6 +93,9 @@ int main(int argc, char *argv[]) {
 
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
+    int bootstrap_result = repository_bootstrap_self_update_from_usb();
+    if (bootstrap_result > 0)
+        pldmgr_log("[PLDMGR] RAYAN AFZAR manager persisted for the next jailbreak.\\n");
     char update_path[1024], update_version[64];
     if (repository_check_self_update(update_path, sizeof(update_path), update_version, sizeof(update_version))) {
         pldmgr_log("[PLDMGR] Handing off to self-update %s\n", update_version);
