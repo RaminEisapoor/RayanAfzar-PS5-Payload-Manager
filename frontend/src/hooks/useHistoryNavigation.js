@@ -34,6 +34,7 @@ export function getRouteFromHash(hash) {
 
   if (rawPath === 'autoload') return { type: 'autoload', ...extra }
   if (rawPath === 'processes') return { type: 'processes', ...extra }
+  if (rawPath === 'monitor') return { type: 'monitor', ...extra }
   if (rawPath === 'settings') return { type: 'settings', ...extra }
   if (rawPath === 'donate') return { type: 'donate', ...extra }
   if (rawPath === 'sources') return { type: 'sources', ...extra }
@@ -64,6 +65,7 @@ export function formatHash(route) {
     }
   } else if (route.type === 'autoload') base = '#/autoload'
   else if (route.type === 'processes') base = '#/processes'
+  else if (route.type === 'monitor') base = '#/monitor'
   else if (route.type === 'settings') base = '#/settings'
   else if (route.type === 'donate') base = '#/donate'
   else if (route.type === 'sources') base = '#/sources'
