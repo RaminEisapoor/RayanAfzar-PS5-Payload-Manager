@@ -577,6 +577,20 @@
       "category": "System & Jailbreak",
       "checksum": "4845cac45095361b8983b14d6690622183b0dcfbf6d7fda16e161aa91ff0531e",
       "icon_key": "6f211e808fe2ea7408186264fe3c7afe5f0d69b236bcb7d697f2ca48a8ddebcd"
+    },
+    {
+      "id": "pldmgr",
+      "name": "RAYAN AFZAR Payload Manager",
+      "filename": "pldmgr_v0.6.9.elf",
+      "url": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases/download/v0.6.9/pldmgr.elf",
+      "source": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases",
+      "source_direct": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases/download/v0.6.9/pldmgr.elf",
+      "description": "RAYAN AFZAR edition of PS5 Payload Manager. Installs as a persistent self-update and is handed off automatically on subsequent Payload Manager launches.",
+      "last_update": "2026-12-29",
+      "version": "v0.6.9",
+      "category": "Utilities & Tools",
+      "checksum": "6865b778f7616f08415177af34215309409d808d1aa24b3598a60da9321edde7",
+      "author": "RAYAN AFZAR"
     }
   ]
 }
