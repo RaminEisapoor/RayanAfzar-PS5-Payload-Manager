@@ -47,6 +47,7 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
   const autoOpen = config.AUTO_BROWSER_OPEN !== false
   const killDiscPlayer = config.KILL_DISC_PLAYER_ON_STARTUP !== false
   const autoInstall = config.AUTO_INSTALL_APP !== false
+  const autoFanControl = config.AUTO_FAN_CONTROL !== false
   const autoloadReturn = config.AUTOLOAD_RETURN_TO_DASHBOARD === true
   const autoloadReturnHome = config.AUTOLOAD_RETURN_HOME === true
   const autoloadDelay = config.AUTOLOAD_DELAY ?? 5
@@ -188,6 +189,28 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
               <div className={cn(
                 "w-5 h-5 md:w-7 md:h-7 bg-white rounded-full transition-all",
                 autoInstall ? "translate-x-7 md:translate-x-10" : "translate-x-0"
+              )} />
+            </button>
+          </SettingRow>
+
+          <SettingRow
+            title={t("settings.auto_fan_title", "Automatic Fan Control")}
+            description={t("settings.auto_fan_desc", "Apply the safe 85°C automatic fan target whenever Payload Manager starts. The PS5 continues to control fan speed automatically.")}
+          >
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoFanControl}
+              aria-label={t("settings.auto_fan_title", "Automatic Fan Control")}
+              onClick={() => onSaveConfig({ AUTO_FAN_CONTROL: !autoFanControl })}
+              className={cn(
+                "w-14 h-7 md:w-20 md:h-10 rounded-full transition-all relative p-1 md:p-1.5",
+                autoFanControl ? "bg-ps-blue" : "bg-white/10"
+              )}
+            >
+              <div className={cn(
+                "w-5 h-5 md:w-7 md:h-7 bg-white rounded-full transition-all",
+                autoFanControl ? "translate-x-7 md:translate-x-10" : "translate-x-0"
               )} />
             </button>
           </SettingRow>
