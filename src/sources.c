@@ -504,7 +504,8 @@ static void ensure_icons(const char *source, const char *catalog, RepoPayload *i
     int unknown = missing_icons(&icons, items, count, missing);
     int changed = strcmp(old_url, url) != 0;
     int due = !cached || changed || now < updated || now - updated >= ICON_REFRESH_SECONDS || unknown > 0;
-    int retry = strcmp(attempt_url, url) || strcmp(old_missing, missing) || now < attempted || now - attempted >= ICON_RETRY_SECONDS;
+    /* Never throttle the first successful icon-catalog acquisition: without a valid cached catalog there are no payload images to show. */
+    int retry = !cached || strcmp(attempt_url, url) || strcmp(old_missing, missing) || now < attempted || now - attempted >= ICON_RETRY_SECONDS;
     if (unknown >= 0 && due && retry) {
         char temporary[544]; snprintf(temporary, sizeof(temporary), "%s.tmp-XXXXXX", path);
         int fd = mkstemp(temporary);
