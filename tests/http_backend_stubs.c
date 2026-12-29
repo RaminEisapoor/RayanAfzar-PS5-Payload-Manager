@@ -66,6 +66,9 @@ void pldmgr_autoload_abort(void) { test_mutation_calls++; }
 #ifndef PLDMGR_TEST_REAL_LOGS
 int pldmgr_server_is_active(void) { return test_active_calls != 0; }
 #endif
+pid_t process_find_pid(const char *name) { (void)name; return -1; }
+int slot_list_all(SlotMeta **out_slots, size_t *out_count) { *out_slots = NULL; *out_count = 0; return 0; }
+void slot_free_all(SlotMeta *slots) { free(slots); }
 int slot_resolve(const char *key, char *out, size_t size) {
     test_mutation_calls++; (void)key; (void)out; (void)size; return -1;
 }
