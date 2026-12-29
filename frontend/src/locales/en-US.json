@@ -313,7 +313,7 @@
   "app.telemetry.cpu_clock": "CPU FREQUENCY",
   "app.telemetry.firmware": "FIRMWARE",
   "app.telemetry.source_ok": "PS5 HARDWARE SENSOR · VERIFIED",
-  "app.telemetry.source_missing": "START THE SYSTEM MONITOR PAYLOAD TO ENABLE LIVE READINGS",
+  "app.telemetry.source_missing": "SYSTEM MONITOR STARTS AUTOMATICALLY WITH PAYLOAD MANAGER",
   "app.telemetry.highest_temp": "HIGHEST CHIP TEMPERATURE",
   "app.nav.monitor": "Game Monitor",
   "monitor.title": "Game Monitor",

@@ -313,7 +313,7 @@
   "app.telemetry.cpu_clock": "فرکانس پردازنده",
   "app.telemetry.firmware": "فریمور",
   "app.telemetry.source_ok": "سنسور سخت‌افزاری PS5 · تأییدشده",
-  "app.telemetry.source_missing": "برای نمایش زنده، payload مانیتور سیستم را اجرا کنید",
+  "app.telemetry.source_missing": "مانیتور سیستم با اجرای مدیر پیلود به‌صورت خودکار فعال می‌شود",
   "app.telemetry.highest_temp": "بالاترین دمای تراشه",
   "app.nav.monitor": "پایش بازی",
   "settings.auto_fan_title": "کنترل خودکار فن",

@@ -1,4 +1,11 @@
-## v0.8.2 — RAYAN AFZAR Edition
+## v0.8.3 — RAYAN AFZAR Edition
+
+### Features and fixes
+* **Always-on System Monitor:** Automatically start the bundled PS5 exporter with Payload Manager and restart it if it exits; no separate install action is required.
+* **Dashboard cleanup:** Replace the System Monitor INSTALL/START control with automatic-start status.
+* **Fresh official catalog:** Refresh the RAYAN AFZAR repository on manager startup so stale cached versions such as 0.6.9 are replaced when online.
+
+
 
 ### Features
 * **In-Game Performance Overlay**: Bundle PrefBar v0.4.2 into the manager ELF for offline use after installation. The dashboard starts the overlay on demand and uses PrefBar's graceful shutdown API to stop it. The overlay is off by default.
