@@ -63,7 +63,7 @@ function MetricCard({ title, value, unit, icon: Icon, available, percent, unavai
   return (
     <article className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#151519] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)]">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-bold tracking-wider text-zinc-300">{title}</span>
+        <span className="flex items-center gap-2 text-xs font-bold tracking-wider text-zinc-300"><Icon className="h-4 w-4 text-orange-300" />{title}</span>
         <span className="grid h-9 w-9 place-items-center rounded-xl border border-orange-400/20 bg-orange-400/10 text-orange-300">
           <Icon className="h-4 w-4" />
         </span>
