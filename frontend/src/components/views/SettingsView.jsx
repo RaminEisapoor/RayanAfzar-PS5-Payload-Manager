@@ -195,7 +195,7 @@ const SettingsView = ({ config, onSaveConfig, setShowLogs, onNavigate, onClearCa
 
           <SettingRow
             title={t("settings.auto_fan_title", "Automatic Fan Control")}
-            description={t("settings.auto_fan_desc", "Apply the safe 85°C automatic fan target whenever Payload Manager starts. The PS5 continues to control fan speed automatically.")}
+            description={t("settings.auto_fan_desc", "Apply the 85°C automatic fan target whenever Payload Manager starts. The PS5 still controls fan speed automatically. Turn this off to stop future automatic applications; use RESET 91° on the dashboard to restore the stock target now.")}
           >
             <button
               type="button"
