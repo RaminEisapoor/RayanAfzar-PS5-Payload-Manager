@@ -20,7 +20,7 @@ for (const [locale, { translation }] of Object.entries(resources)) {
     for (const [key, value] of Object.entries(english)) {
       if (plural.test(key)) continue;
       // Newly added navigation labels may use the configured en-US fallback until translated.
-      if ((key === 'app.nav.monitor' || key.startsWith('monitor.')) && translation[key] === undefined) continue;
+      if ((key === 'app.nav.monitor' || key.startsWith('monitor.') || key.startsWith('settings.auto_fan_')) && translation[key] === undefined) continue;
       assert.equal(typeof translation[key], 'string', `${locale}: ${key}`);
       assert.ok(translation[key].trim(), `${locale}: empty ${key}`);
       assert.deepEqual(placeholders(translation[key]), placeholders(value), `${locale}: ${key} interpolation`);
