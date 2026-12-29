@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Activity, Cpu, Gauge, MemoryStick, Thermometer, WifiOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
