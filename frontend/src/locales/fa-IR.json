@@ -1,4 +1,15 @@
 {
+  "app.overlay.title": "نمایشگر واقعی داخل بازی",
+  "app.overlay.description": "نمایش FPS، دما، CPU/GPU، RAM/VRAM و فن روی تصویر بازی؛ پس از نصب بدون اینترنت کار می‌کند.",
+  "app.overlay.status_on": "وضعیت: روشن",
+  "app.overlay.status_off": "وضعیت: خاموش — پیش‌فرض",
+  "app.overlay.start": "روشن کردن نمایشگر",
+  "app.overlay.stop": "خاموش کردن نمایشگر",
+  "app.overlay.working": "در حال اجرا...",
+  "app.overlay.started": "درخواست روشن‌کردن نمایشگر ارسال شد",
+  "app.overlay.stopped": "نمایشگر داخل بازی خاموش شد",
+  "app.overlay.failed": "کنترل نمایشگر ناموفق بود",
+
   "app.update.title": "به‌روزرسانی مدیر پیلود",
   "app.update.available": "نسخه {{version}} از مخزن رسمی RAYAN AFZAR در دسترس است.",
   "app.update.note": "برای دانلود و نصب به اینترنت متصل شوید؛ به‌روزرسانی در اجرای بعدی اعمال می‌شود.",
