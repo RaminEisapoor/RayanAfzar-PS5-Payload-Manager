@@ -1,3 +1,9 @@
+## v0.8.4 — RAYAN AFZAR Edition
+
+### Branding
+* Add a custom RAYAN AFZAR RA icon to the PS5 app tile, Payload Manager UI, and repository payload listing.
+* Keep the custom icon catalog available in future releases.
+
 ## v0.8.3 — RAYAN AFZAR Edition
 
 ### Features and fixes
