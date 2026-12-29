@@ -581,15 +581,15 @@
     {
       "id": "pldmgr",
       "name": "RAYAN AFZAR Payload Manager",
-      "filename": "pldmgr_v0.6.9.elf",
-      "url": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases/download/v0.6.9/pldmgr.elf",
+      "filename": "pldmgr_v0.8.1.elf",
+      "url": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases/download/v0.8.1/pldmgr.elf",
       "source": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases",
-      "source_direct": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases/download/v0.6.9/pldmgr.elf",
+      "source_direct": "https://github.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/releases/download/v0.8.1/pldmgr.elf",
       "description": "RAYAN AFZAR edition of PS5 Payload Manager. Installs as a persistent self-update and is handed off automatically on subsequent Payload Manager launches.",
       "last_update": "2026-12-29",
-      "version": "v0.6.9",
+      "version": "v0.8.1",
       "category": "Utilities & Tools",
-      "checksum": "6865b778f7616f08415177af34215309409d808d1aa24b3598a60da9321edde7",
+      "checksum": "d205558d38d702105a2c5be40001a27856a41d18e4b836c3ea520c24a0b0ac5b",
       "author": "RAYAN AFZAR"
     }
   ]
