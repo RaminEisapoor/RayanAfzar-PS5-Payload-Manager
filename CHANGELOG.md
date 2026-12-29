@@ -1,11 +1,9 @@
-## v0.8.5 — Icon correction
+## v0.8.4 — RAYAN AFZAR Edition
 
-### Fixes
+### Icon correction
 * Restore the original PS5 application tile icon.
 * Keep the RAYAN AFZAR icon only on the Payload Manager entry in the payload catalog and Updates.
-* Restore the full upstream icon set for all other payloads.
-
-## v0.8.4 — RAYAN AFZAR Edition
+* Preserve the full upstream icon set for all other payloads.
 
 ### Branding
 * Add a custom RAYAN AFZAR RA icon to the PS5 app tile, Payload Manager UI, and repository payload listing.
