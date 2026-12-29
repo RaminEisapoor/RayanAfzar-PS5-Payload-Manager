@@ -1,4 +1,4 @@
-## v0.8.1 — RAYAN AFZAR Edition
+## v0.8.2 — RAYAN AFZAR Edition
 
 ### Features
 * **In-Game Performance Overlay**: Bundle PrefBar v0.4.2 into the manager ELF for offline use after installation. The dashboard starts the overlay on demand and uses PrefBar's graceful shutdown API to stop it. The overlay is off by default.

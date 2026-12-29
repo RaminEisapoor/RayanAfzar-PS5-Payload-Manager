@@ -54,7 +54,7 @@ import GameMonitorView from './components/views/GameMonitorView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
-const CURRENT_MANAGER_VERSION = '0.8.1'
+const CURRENT_MANAGER_VERSION = '0.8.2'
 const OFFICIAL_MANAGER_SOURCE = 'https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/payloads_v2.json'
 
 function App() {
