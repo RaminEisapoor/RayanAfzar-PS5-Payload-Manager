@@ -34,6 +34,10 @@ RUN git clone https://github.com/ps5-payload-dev/sdk.git ps5-payload-sdk-source
 WORKDIR /opt/ps5-payload-sdk-source
 RUN make DESTDIR=/opt/ps5-payload-sdk install
 
+# PrefBar requires the PS5-targeted C++ runtime archives; build them with the SDK's official script.
+RUN PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk bash /opt/ps5-payload-sdk-source/libcxx.sh && \
+    find /opt/ps5-payload-sdk/target -type f \\( -name libc++.a -o -name libc++abi.a -o -name libunwind.a \\) | grep -q libc++.a
+
 # Build dependencies for PS5 using the SDK (libmicrohttpd, OpenSSL, libcurl)
 WORKDIR /opt
 COPY build_deps.sh /opt/build_deps.sh
