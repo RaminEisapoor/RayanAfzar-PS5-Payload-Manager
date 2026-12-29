@@ -1,3 +1,14 @@
+## v0.8.0 — RAYAN AFZAR Edition
+
+### Features
+* **In-Game Performance Overlay**: Bundle PrefBar v0.4.2 into the manager ELF for offline use after installation. The dashboard starts the overlay on demand and uses PrefBar's graceful shutdown API to stop it. The overlay is off by default.
+* **Loopback-Only PrefBar Control Center**: Restrict PrefBar's built-in HTTP control service to the PS5 itself; the manager communicates with it locally.
+* **Dashboard Self-Update**: Check the official RAYAN AFZAR catalog and show an update action when a newer manager release is available.
+* **Fan Profiles**: Keep the bundled automatic fan-target profiles and stock-target reset action.
+
+### Compatibility
+PrefBar v0.4.2 reports experimental support for firmware 14.00–14.40. Actual overlay behavior must be validated on the target PS5 firmware and game.
+
 ## v0.6.6
 
 ### 🛠️ Bug Fixes
