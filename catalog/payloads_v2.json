@@ -1,6 +1,6 @@
 {
   "name": "PS5 Payloads",
-  "icons_url": "https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/icons.json",
+  "icons_url": "https://itsplk.github.io/ps5-payloads-mirror/icons.json",
   "payloads": [
     {
       "id": "ps5upload",
