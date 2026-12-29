@@ -54,7 +54,7 @@ import GameMonitorView from './components/views/GameMonitorView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
-const CURRENT_MANAGER_VERSION = '0.8.2'
+const CURRENT_MANAGER_VERSION = '0.8.3'
 const OFFICIAL_MANAGER_SOURCE = 'https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/payloads_v2.json'
 
 function App() {
@@ -1052,11 +1052,10 @@ function App() {
                       </div>
                       <div className="ra-hardware-card"><span>{t("app.telemetry.fan", "FAN DUTY")}</span><strong>{fan == null ? "—" : Math.round(fan * 100)}<small>{fan == null ? "" : "%"}</small></strong><div className="ra-hardware-note">{t("app.telemetry.fan_note", "Cooling system activity")}</div></div>
                       <div className="ra-hardware-card"><span>{t("app.telemetry.cpu_clock", "CPU FREQUENCY")}</span><strong>{cpuHz == null ? "—" : (cpuHz / 1e9).toFixed(2)}<small>{cpuHz == null ? "" : "GHz"}</small></strong><div className="ra-hardware-note">{t("app.telemetry.firmware", "FIRMWARE")} · {firmware || "—"}</div></div></div>
-                      <div className="ra-telemetry-foot"><span>{metricsOnline ? t("app.telemetry.source_ok", "PS5 HARDWARE SENSOR · VERIFIED") : t("app.telemetry.source_missing", "START THE SYSTEM MONITOR PAYLOAD TO ENABLE LIVE READINGS")}</span><span>{metricsUpdatedAt ? new Date(metricsUpdatedAt).toLocaleTimeString() : "—"}</span></div></>
+                      <div className="ra-telemetry-foot"><span>{metricsOnline ? t("app.telemetry.source_ok", "PS5 HARDWARE SENSOR · VERIFIED") : t("app.telemetry.source_missing", "SYSTEM MONITOR STARTS AUTOMATICALLY WITH PAYLOAD MANAGER")}</span><span>{metricsUpdatedAt ? new Date(metricsUpdatedAt).toLocaleTimeString() : "—"}</span></div></>
                   })()}
                 </section>
                 {(() => {
-                  const monitorPayload = dashboardItems.find(item => /ps5-exporter\.elf/i.test(item.filename || item.name || ''))
                   const nanoDnsPayload = dashboardItems.find(item => /nanodns\.elf/i.test(item.filename || item.name || ''))
                   const fanTargets = ["65", "70", "75", "80", "85"].map(target => ({
                     target,
@@ -1116,11 +1115,9 @@ function App() {
                         <div className="ra-service-main">
                           <div className="ra-service-title">PS5 SYSTEM MONITOR</div>
                           <div className="ra-service-desc">Live temperature, fan, clocks, firmware and hardware metrics</div>
-                          <div className={'ra-service-state ' + (metricsOnline ? 'service-on' : 'service-off')}><i />{metricsOnline ? 'TELEMETRY ONLINE' : monitorProcess ? 'PAYLOAD RUNNING · WAITING FOR METRICS' : 'MONITOR NOT RUNNING'}</div>
+                          <div className={'ra-service-state ' + (metricsOnline ? 'service-on' : 'service-off')}><i />{metricsOnline ? 'TELEMETRY ONLINE' : monitorProcess ? 'MONITOR STARTING' : 'AUTO-START ENABLED · WAITING FOR DATA'}</div>
                         </div>
-                        <button className="ra-service-action"  onClick={() => monitorProcess ? stopService(monitorProcess, 'System Monitor') : launchService(monitorPayload, 'PS5 System Monitor')}>
-                          {monitorProcess ? 'STOP' : monitorPayload ? 'START' : 'INSTALL'}
-                        </button>
+                        <span className="ra-services-caption">BUILT-IN · AUTO START</span>
                       </article></div>
                     </section>
                     <section className="ra-services-panel ra-dns-panel">
