@@ -31,7 +31,7 @@ function MetricCard({ title, value, unit, icon: Icon, available }) {
     <article className="rounded-2xl border border-white/10 bg-white/[0.035] p-5 space-y-3">
       <div className="flex items-center justify-between text-zinc-400">
         <span className="text-xs font-bold tracking-widest uppercase">{title}</span>
-        <Icon className="w-5 h-5 text-ps-blue" />
+        {React.createElement(Icon, { className: "w-5 h-5 text-ps-blue" })}
       </div>
       <div className="text-3xl font-black text-white tabular-nums">
         {available ? value : '—'}<small className="ml-1 text-sm text-zinc-400">{available ? unit : ''}</small>
@@ -62,7 +62,7 @@ export default function GameMonitorView({ metrics, online, updatedAt }) {
 
   const save = next => {
     setPrefs(next)
-    try { localStorage.setItem('ra-game-monitor', JSON.stringify(next)) } catch {}
+    try { localStorage.setItem('ra-game-monitor', JSON.stringify(next)) } catch (error) { console.warn('Could not save game monitor preferences:', error) }
   }
 
   return (
