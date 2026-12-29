@@ -527,7 +527,6 @@ static int prefbar_send_shutdown(void) {
         if (n <= 0) break;
         received += (size_t)n;
         response[received] = '\0';
-        if (strstr(response, "\r\n\r\n")) break;
     }
     close(fd);
     if (!received || !strstr(response, "202 Accepted")) return -1;
