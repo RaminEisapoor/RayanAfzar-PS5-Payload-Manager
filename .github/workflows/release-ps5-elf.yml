@@ -2,8 +2,16 @@ name: Publish RAYAN AFZAR PS5 Payload Manager Release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "src/**"
+      - "include/**"
+      - "frontend/**"
+      - "Makefile"
+      - "Dockerfile.sdk"
+      - "build_deps.sh"
+      - ".github/workflows/release-ps5-elf.yml"
   workflow_dispatch:
     inputs:
       tag:
@@ -49,6 +57,7 @@ jobs:
           sha256sum pldmgr.elf > pldmgr.elf.sha256
 
       - name: Publish GitHub Release
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_TAG: ${{ inputs.tag }}
@@ -60,14 +69,21 @@ jobs:
           set -euo pipefail
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             TAG="$INPUT_TAG"
-          else
+          elif [[ "$REF_NAME" == v* ]]; then
             TAG="$REF_NAME"
+          else
+            TAG="v$VERSION"
           fi
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$TAG" = "v$VERSION"
+          if [ "$EVENT_NAME" = "push" ] && [ "$REF_NAME" = "main" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; increment MENU_VERSION before publishing new code."
+            exit 1
+          fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$TARGET_SHA" --title "RAYAN AFZAR $TAG" --generate-notes
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           gh release upload "$TAG" release/pldmgr.elf release/pldmgr.elf.sha256 --clobber
           echo "Published https://github.com/${{ github.repository }}/releases/download/$TAG/pldmgr.elf"
 
@@ -79,7 +95,7 @@ jobs:
 
       - name: Publish merged catalog with verified self-update entry
         env:
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ steps.publish.outputs.tag }}
           SHA256_FILE: release/pldmgr.elf.sha256
         run: |
           set -euo pipefail
