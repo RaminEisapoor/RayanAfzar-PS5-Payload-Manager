@@ -14,6 +14,7 @@ typedef struct PldmgrConfig {
     int  kill_disc_player;       /* Default: 1  (on) */
     int  scan_usb_payloads;      /* Default: 0  (off) */
     int  auto_install_app;       /* Default: 1  (on) */
+    int  auto_fan_control;       /* Default: 1  (on) */
     int  show_dashboard_icons;   /* Default: 1  (on) */
     int  multi_sources_enabled;  /* Default: 0  (off) */
     int  payload_api_enabled;    /* Default: 1  (on)  /api/v1/, see PAYLOAD_API.md */
