@@ -37,7 +37,7 @@ typedef struct { SourceEntry *entries; int count; int found; } SourceParse;
 static void default_source(SourceEntry *out) {
     memset(out, 0, sizeof(SourceEntry) * MAX_SOURCES);
     snprintf(out[0].id, sizeof(out[0].id), "default");
-    snprintf(out[0].name, sizeof(out[0].name), "Official Repository");
+    snprintf(out[0].name, sizeof(out[0].name), "RAYAN AFZAR Repository");
     snprintf(out[0].url, sizeof(out[0].url), "%s", REPOSITORY_SOURCE_URL);
 }
 static int source_item(const char *start, const char *end, void *context) {
