@@ -300,5 +300,6 @@
   "app.telemetry.firmware": "FIRMWARE",
   "app.telemetry.source_ok": "PS5 HARDWARE SENSOR · VERIFIED",
   "app.telemetry.source_missing": "START THE SYSTEM MONITOR PAYLOAD TO ENABLE LIVE READINGS",
-  "app.telemetry.highest_temp": "Temperatura massima del chip"
+  "app.telemetry.highest_temp": "Temperatura massima del chip",
+  "app.nav.monitor": "Monitor di gioco"
 }
