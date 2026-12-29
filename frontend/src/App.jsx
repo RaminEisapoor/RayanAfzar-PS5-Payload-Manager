@@ -1013,6 +1013,7 @@ function App() {
                   }))
                   const selectedFanTarget = fanTargets.find(entry => entry.target === fanTargetSelection)
                   const fanResetPayload = dashboardItems.find(item => /fan_target_reset\.elf/i.test(item.filename || item.name || ''))
+                  const fanAutoEnabled = config.AUTO_FAN_CONTROL !== false && fanTargets.some(entry => entry.target === '85' && entry.item)
                   const fanProcess = runningProcesses.find(proc => /fan_target(?:_\d+c)?\.elf/i.test(proc.name || ''))
                   const monitorProcess = runningProcesses.find(proc => /ps5-exporter\.elf/i.test(proc.name || ''))
                   const nanoDnsProcess = runningProcesses.find(proc => /nanodns\.elf/i.test(proc.name || ''))
@@ -1043,13 +1044,13 @@ function App() {
                         <div className="ra-service-main">
                           <div className="ra-service-title">FAN CONTROL CENTER</div>
                           <div className="ra-service-desc">Adjust the automatic cooling target. The PS5 fan controller remains in automatic mode.</div>
-                          <div className={'ra-service-state ' + (fanProcess || (config.AUTO_FAN_CONTROL !== false && fanTargets.some(entry => entry.target === '85' && entry.item)) ? 'service-on' : 'service-off')}><i />{fanProcess ? 'FAN PROFILE ACTIVE' : config.AUTO_FAN_CONTROL !== false && fanTargets.some(entry => entry.target === '85' && entry.item) ? 'AUTO 85°C · APPLIED AT STARTUP' : 'DEFAULT FAN PROFILE'}</div>
+                          <div className={'ra-service-state ' + (fanProcess || fanAutoEnabled ? 'service-on' : 'service-off')}><i />{fanProcess ? 'FAN PROFILE ACTIVE' : fanAutoEnabled ? 'AUTO 85°C ON STARTUP' : 'DEFAULT FAN PROFILE'}</div>
                           <select className="ra-fan-select" value={fanTargetSelection} onChange={event => setFanTargetSelection(event.target.value)} aria-label="Fan target temperature">
                             {fanTargets.map(entry => <option key={entry.target} value={entry.target}>{entry.target}°C target{entry.item ? '' : ' · not installed'}</option>)}
                           </select>
                         </div>
-                        <button className="ra-service-action" onClick={() => fanProcess ? fanResetPayload ? launchService(fanResetPayload, 'Restore default 91°C fan target') : navigate('storage') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
-                          {fanProcess ? fanResetPayload ? 'RESET 91°' : 'ADD RESET' : selectedFanTarget?.item ? 'APPLY' : 'ADD FILE'}
+                        <button className="ra-service-action" onClick={() => (fanProcess || fanAutoEnabled) ? fanResetPayload ? launchService(fanResetPayload, 'Restore default 91°C fan target') : navigate('storage') : selectedFanTarget?.item ? launchService(selectedFanTarget.item, 'Fan target ' + fanTargetSelection + '°C') : navigate('storage')}>
+                          {(fanProcess || fanAutoEnabled) ? fanResetPayload ? 'RESET 91°' : 'ADD RESET' : selectedFanTarget?.item ? 'APPLY' : 'ADD FILE'}
                         </button>
                       </article></div>
                       <p className="ra-services-note">Fan profiles adjust the automatic target temperature (65–85°C); they do not force a fixed RPM. The 91°C profile restores the PS5 default target.</p>
