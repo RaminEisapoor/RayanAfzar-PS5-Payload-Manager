@@ -236,6 +236,13 @@ def security_tests(port, storage, legacy=False):
             assert not list((storage / "payloads").glob(".upload-*")), route
             if headers.get("Origin") != own:
                 assert "Access-Control-Allow-Origin" not in response_headers, response_headers
+    # The overlay toggle is a protected mutation; disabling an already-off
+    # overlay is idempotent and must not invoke a process kill.
+    status, _, body = request("POST", "/overlay_control?enabled=0", headers={"X-PLDMGR-Request": "1"})
+    assert status == 200 and json.loads(body)["ok"] is True
+    status, _, body = request("POST", "/overlay_control?enabled=maybe", headers={"X-PLDMGR-Request": "1"})
+    assert status == 400 and json.loads(body)["ok"] is False
+
     for bad in [own + ".evil", own + "/page", own + " http://evil.invalid", "https://" + host, "file://"]:
         before = state()
         assert request("POST", "/abort", headers={"Origin": bad, "X-PLDMGR-Request": "1"})[0] == 403
