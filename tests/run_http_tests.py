@@ -217,7 +217,7 @@ def security_tests(port, storage, legacy=False):
               "/sources_remove?index=1", "/usb_move_perform?path=/mnt/usb0/test.elf",
               "/manage:delete?slot=local/test", "/loadpayload:missing.elf",
               "/set_config", "/sources_set", "/manage:upload?filename=policy.elf",
-              "/api/v1/update?id=test", "/api/v1/launch?slot=local%2Ftest", "/shutdown"]
+              "/api/v1/update?id=test", "/api/v1/launch?slot=local%2Ftest", "/shutdown", "/overlay_control?enabled=1"]
     for route in routes:
         for method, headers, expected in [
             ("GET", {}, 405), ("GET", {"Origin": own}, 405),
