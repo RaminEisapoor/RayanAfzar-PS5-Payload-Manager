@@ -87,7 +87,7 @@ export function createRepositoryIconCache(fetchIcons, storage = browserStorage()
             const response = await fetchIcons(`/repository_icons?source=${encodeURIComponent(source.id)}&revision=${encodeURIComponent(source.icons_revision)}`)
             if (!response.ok) throw Error('Icon catalog unavailable')
             const body = await response.json()
-            entry = { revision: source.icons_revision, icons: validatedIcons(body.icons) }
+            entry = { revision: source.icons_revision, icons: validatedIcons(body?.icons || body) }
             if (generation === current && tokens.get(key) === token) {
               cache.set(key, entry)
               persist()
