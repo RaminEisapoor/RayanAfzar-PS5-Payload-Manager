@@ -101,7 +101,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                 {hasIssues ? <AlertTriangle className="w-20 h-20 md:w-32 md:h-32" /> : <CheckCircle2 className="w-20 h-20 md:w-32 md:h-32" />}
               </div>
             ) : (
-              <section className="relative w-full max-w-[470px] overflow-hidden rounded-[30px] border border-indigo-200/[0.12] bg-[linear-gradient(145deg,rgba(20,32,55,0.98),rgba(9,16,30,0.98))] px-6 py-7 md:px-9 md:py-9 shadow-[0_28px_90px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.055)]">
+              <section className="relative w-full max-w-[470px] overflow-hidden rounded-[32px] border border-violet-200/[0.16] bg-[radial-gradient(ellipse_at_50%_0%,rgba(139,92,246,.16),transparent_48%),linear-gradient(145deg,rgba(30,18,53,.98),rgba(8,10,26,.99))] px-6 py-7 md:px-9 md:py-9 shadow-[0_30px_100px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.07)]">
                 <div className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-indigo-500/[0.12] blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full bg-violet-500/[0.10] blur-3xl" />
                 <div className="relative flex items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
@@ -119,20 +119,30 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
                     <span className="text-[9px] font-black tracking-[0.2em] text-indigo-100/75">{isCountdown ? 'STANDBY' : 'IN PROGRESS'}</span>
                   </div>
                 </div>
-                <div className="relative py-8 md:py-10 text-center">
-                  <div className="text-[10px] md:text-xs font-bold tracking-[0.32em] text-slate-400">
+                <div className="relative py-7 md:py-9 text-center">
+                  <div className="text-[10px] md:text-xs font-black tracking-[0.34em] text-violet-100/55">
                     {isCountdown ? 'SEQUENCE STARTS IN' : 'SEQUENCE COMPLETION'}
                   </div>
-                  <div className="mt-3 flex items-baseline justify-center gap-3">
-                    <span className="font-mono text-[6.5rem] md:text-[8.5rem] font-black leading-[0.92] tracking-[-0.09em] tabular-nums text-white [font-variant-numeric:tabular-nums] drop-shadow-[0_3px_22px_rgba(0,0,0,0.55)]">
-                      {isCountdown ? String(Math.ceil(displayedMs / 1000)).padStart(2, '0') : String(Math.round(progress * 100)).padStart(2, '0')}
-                    </span>
-                    <span className="mb-2 text-sm md:text-base font-extrabold tracking-[0.18em] text-indigo-300">{isCountdown ? 'SEC' : '%'}</span>
+                  <div className="relative mx-auto mt-5 flex aspect-square w-[min(70vw,290px)] md:w-[320px] items-center justify-center">
+                    <div className="absolute inset-0 rounded-full bg-violet-500/[0.09] blur-2xl" />
+                    <svg className="absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 220 220" aria-hidden="true">
+                      <circle cx="110" cy="110" r="96" fill="none" stroke="rgba(210,190,255,.09)" strokeWidth="5" />
+                      <circle cx="110" cy="110" r="96" fill="none" stroke="url(#ra-autoload-ring)" strokeWidth="5" strokeLinecap="round" strokeDasharray={2 * Math.PI * 96} strokeDashoffset={(2 * Math.PI * 96) * (1 - Math.max(0, Math.min(1, ringProgress)))} className="transition-[stroke-dashoffset] duration-300 ease-out" />
+                      <defs><linearGradient id="ra-autoload-ring" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stopColor="#e879f9" /><stop offset="52%" stopColor="#8b5cf6" /><stop offset="100%" stopColor="#60a5fa" /></linearGradient></defs>
+                    </svg>
+                    <div className="absolute inset-[13px] rounded-full border border-violet-200/[0.08] bg-[radial-gradient(circle_at_50%_35%,rgba(139,92,246,.16),rgba(8,10,25,.94)_68%)] shadow-[inset_0_2px_24px_rgba(0,0,0,.4),0_0_45px_rgba(139,92,246,.12)]" />
+                    <div className="relative z-10 flex flex-col items-center">
+                      <span className="mb-2 text-[9px] font-black tracking-[0.3em] text-violet-200/50">RAYAN AFZAR</span>
+                      <span className="font-mono text-[5.5rem] md:text-[6.5rem] font-black leading-none tracking-[-0.09em] tabular-nums text-white drop-shadow-[0_0_28px_rgba(192,132,252,.25)]">
+                        {isCountdown ? String(Math.ceil(displayedMs / 1000)).padStart(2, '0') : String(Math.round(progress * 100)).padStart(2, '0')}
+                      </span>
+                      <span className="mt-1 text-xs font-black tracking-[0.3em] text-fuchsia-200">{isCountdown ? 'SECONDS' : 'PERCENT'}</span>
+                    </div>
                   </div>
-                  <div className="mt-5 flex items-center justify-center gap-2 text-[10px] font-semibold tracking-[0.16em] text-slate-500">
-                    <span className="h-px w-8 bg-indigo-300/25" />
-                    {isCountdown ? 'READY WHEN YOU ARE' : `${done} OF ${total} PAYLOADS PROCESSED`}
-                    <span className="h-px w-8 bg-indigo-300/25" />
+                  <div className="mt-5 flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.16em] text-violet-100/45">
+                    <span className="h-px w-8 bg-violet-300/25" />
+                    {isCountdown ? 'SYSTEM READY · AWAITING SEQUENCE' : `${done} OF ${total} PAYLOADS PROCESSED`}
+                    <span className="h-px w-8 bg-violet-300/25" />
                   </div>
                 </div>
                 <div className="relative">
@@ -163,7 +173,7 @@ const AutoloadOverlay = ({ status, items = [], itemsLoading = false, onCancel, o
             </button>
           </div>
 
-          <div className="min-w-0 w-full rounded-[28px] border border-indigo-100/10 bg-[#101a2d]/80 px-4 md:px-5 py-4 shadow-[0_24px_80px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-2xl">
+          <div className="min-w-0 w-full rounded-[28px] border border-violet-200/[0.14] bg-[linear-gradient(145deg,rgba(27,17,48,.9),rgba(9,12,30,.94))] px-4 md:px-5 py-4 shadow-[0_24px_80px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-2xl">
             <div className="flex items-center justify-between mb-4 space-x-3">
               <h3 className="text-lg md:text-xl font-bold text-white">{t('autoload_overlay.payload_list', 'Payload List')}</h3>
               <span className="rounded-full border border-indigo-300/15 bg-indigo-300/[0.08] px-3.5 py-1.5 text-indigo-100 font-bold text-xs tabular-nums shadow-[0_0_20px_rgba(102,140,255,0.09)]">{done} / {total}</span>
