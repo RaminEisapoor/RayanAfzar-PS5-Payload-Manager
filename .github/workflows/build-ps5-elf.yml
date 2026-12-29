@@ -45,6 +45,7 @@ jobs:
             cp /tmp/ps5-exporter/ps5-exporter.elf /src/dist/bundled/ps5-exporter.elf
 
             git clone --depth 1 --branch v0.4.2 https://github.com/X1NONs/PrefBar.git /tmp/PrefBar
+            python3 -c "from pathlib import Path; p=Path(\"/tmp/PrefBar/web/backend/web_server.cpp\"); s=p.read_text(); old=\"address.sin_addr.s_addr = htonl(INADDR_ANY);\"; new=\"address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);\"; assert old in s, \"PrefBar listener binding changed\"; p.write_text(s.replace(old,new,1))"
             make -C /tmp/PrefBar payload
             test -s /tmp/PrefBar/dist/Prefbar_V0.4.2.elf
             cp /tmp/PrefBar/dist/Prefbar_V0.4.2.elf /src/dist/bundled/prefbar.elf
