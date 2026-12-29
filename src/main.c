@@ -87,6 +87,38 @@ static void apply_default_fan_profile(void) {
     slot_free_all(slots);
 }
 
+
+/* Keep the bundled PS5 System Monitor available without a separate install
+ * action. The manager restarts it if it exits while the manager is running. */
+static int system_monitor_is_running(void) {
+    return process_find_pid("ps5-exporter.elf") > 0 ||
+           process_find_pid("RAYAN-AFZAR-ps5-exporter.elf") > 0;
+}
+static void ensure_system_monitor_running(void) {
+    if (system_monitor_is_running()) return;
+
+    SlotMeta *slots = NULL;
+    size_t count = 0;
+    if (slot_list_all(&slots, &count) != 0) {
+        pldmgr_log("[PLDMGR] Could not inspect bundled System Monitor.\\n");
+        return;
+    }
+
+    int found = 0;
+    for (size_t i = 0; i < count; i++) {
+        if (!strcmp(slots[i].filename, "RAYAN-AFZAR-ps5-exporter.elf")) {
+            found = 1;
+            pldmgr_log("[PLDMGR] Starting built-in PS5 System Monitor.\\n");
+            if (ps5_launch_elf(slots[i].payload_path) != 0)
+                pldmgr_log("[PLDMGR] System Monitor auto-start failed; will retry.\\n");
+            break;
+        }
+    }
+    if (!found)
+        pldmgr_log("[PLDMGR] Bundled System Monitor is not present in storage.\\n");
+    slot_free_all(slots);
+}
+
 int main(int argc, char *argv[]) {
     struct MHD_Daemon *daemon;
     unsigned short port = DEFAULT_PORT;
@@ -140,6 +172,9 @@ int main(int argc, char *argv[]) {
         pldmgr_log("[PLDMGR] User Service initialized.\n");
     }
 
+    /* Start bundled telemetry automatically; no repository install is needed. */
+    ensure_system_monitor_running();
+
     /* Read startup config */
     PldmgrConfig cfg;
     config_read(&cfg);
@@ -178,7 +213,7 @@ int main(int argc, char *argv[]) {
     pldmgr_log("[PLDMGR] Server is running. Visit /shutdown to exit.\n");
 
     /* Try cache refresh */
-    repository_ensure_fresh(0);
+    repository_ensure_fresh(1);
 
     /* Startup Notification - Only show if browser autostart is off */
     char current_ip[64] = "unknown";
@@ -241,6 +276,8 @@ int main(int argc, char *argv[]) {
         /* Network Watchdog (every 5 seconds) */
         if (++network_check_timer >= 50) {
             network_check_timer = 0;
+            /* Recover the always-on telemetry exporter if it exits. */
+            ensure_system_monitor_running();
             char new_ip[64] = "unknown";
             int has_ip = (pldmgr_get_local_ip(new_ip, sizeof(new_ip)) == 0);
 
