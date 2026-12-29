@@ -1043,7 +1043,7 @@ function App() {
                         <div className="ra-service-main">
                           <div className="ra-service-title">FAN CONTROL CENTER</div>
                           <div className="ra-service-desc">Adjust the automatic cooling target. The PS5 fan controller remains in automatic mode.</div>
-                          <div className={'ra-service-state ' + (fanProcess ? 'service-on' : 'service-off')}><i />{fanProcess ? 'FAN PROFILE ACTIVE' : 'DEFAULT FAN PROFILE'}</div>
+                          <div className={'ra-service-state ' + (fanProcess || (config.AUTO_FAN_CONTROL !== false && fanTargets.some(entry => entry.target === '85' && entry.item)) ? 'service-on' : 'service-off')}><i />{fanProcess ? 'FAN PROFILE ACTIVE' : config.AUTO_FAN_CONTROL !== false && fanTargets.some(entry => entry.target === '85' && entry.item) ? 'AUTO 85°C · APPLIED AT STARTUP' : 'DEFAULT FAN PROFILE'}</div>
                           <select className="ra-fan-select" value={fanTargetSelection} onChange={event => setFanTargetSelection(event.target.value)} aria-label="Fan target temperature">
                             {fanTargets.map(entry => <option key={entry.target} value={entry.target}>{entry.target}°C target{entry.item ? '' : ' · not installed'}</option>)}
                           </select>
