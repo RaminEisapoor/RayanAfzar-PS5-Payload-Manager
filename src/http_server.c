@@ -13,6 +13,10 @@
 #include <errno.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <sys/time.h>
 #include <microhttpd.h>
 
 #include "http_server.h"
@@ -80,7 +84,7 @@ static int is_mutation_route(const char *url) {
     const char *routes[] = { ROUTE_UPLOAD, ROUTE_DELETE, ROUTE_SHUTDOWN,
         ROUTE_SET_CONFIG, ROUTE_ABORT, ROUTE_AUTOLOAD_CLEAR, ROUTE_REPO_REFRESH,
         ROUTE_REPO_INSTALL, ROUTE_SOURCES_SET, ROUTE_SOURCES_ADD,
-        ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL };
+        ROUTE_SOURCES_REMOVE, ROUTE_REPO_CACHE_CLEAR, ROUTE_USB_MOVE_PERFORM, ROUTE_PROCESS_KILL, ROUTE_OVERLAY_CONTROL };
     for (size_t i = 0; i < sizeof(routes)/sizeof(routes[0]); i++)
         if (!strcmp(url, routes[i])) return 1;
     return !strncmp(url, ROUTE_LOAD_PAYLOAD, strlen(ROUTE_LOAD_PAYLOAD));
@@ -476,6 +480,75 @@ static int is_noisy_route(const char *url) {
     return 0;
 }
 
+
+/* PrefBar is bundled as an offline payload. Start it through elfldr and stop it
+ * through its documented graceful-shutdown API so the telemetry sampler can
+ * send the final hidden-overlay packet before exiting. */
+static int prefbar_is_running(void) {
+    return process_find_pid("PrefBar.elf") > 0;
+}
+static int prefbar_send_shutdown(void) {
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd < 0) return -1;
+    struct timeval timeout = { .tv_sec = 3, .tv_usec = 0 };
+    (void)setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+    (void)setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout));
+    struct sockaddr_in address;
+    memset(&address, 0, sizeof(address));
+    address.sin_family = AF_INET;
+    address.sin_port = htons(8998);
+    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (connect(fd, (struct sockaddr *)&address, sizeof(address)) != 0) {
+        close(fd);
+        return -1;
+    }
+    static const char request[] =
+        "POST /api/v1/shutdown HTTP/1.1\r\n"
+        "Host: 127.0.0.1:8998\r\n"
+        "Content-Type: application/json\r\n"
+        "Content-Length: 2\r\n"
+        "Connection: close\r\n\r\n{}";
+    size_t sent = 0;
+    while (sent < sizeof(request) - 1) {
+#ifdef MSG_NOSIGNAL
+        ssize_t n = send(fd, request + sent, sizeof(request) - 1 - sent, MSG_NOSIGNAL);
+#else
+        ssize_t n = send(fd, request + sent, sizeof(request) - 1 - sent, 0);
+#endif
+        if (n < 0 && errno == EINTR) continue;
+        if (n <= 0) { close(fd); return -1; }
+        sent += (size_t)n;
+    }
+    char response[512] = {0};
+    ssize_t received = recv(fd, response, sizeof(response) - 1, 0);
+    close(fd);
+    if (received <= 0 || !strstr(response, "202 Accepted")) return -1;
+    for (int i = 0; i < 60; i++) {
+        if (!prefbar_is_running()) return 0;
+        usleep(50000);
+    }
+    return prefbar_is_running() ? -1 : 0;
+}
+static int prefbar_set_enabled(int enabled) {
+    if (enabled) {
+        if (prefbar_is_running()) return 0;
+        SlotMeta *slots = NULL;
+        size_t count = 0;
+        if (slot_list_all(&slots, &count) != 0) return -1;
+        int result = -1;
+        for (size_t i = 0; i < count; i++) {
+            if (!strcmp(slots[i].filename, "RAYAN-AFZAR-PrefBar.elf")) {
+                result = ps5_launch_elf(slots[i].payload_path);
+                break;
+            }
+        }
+        slot_free_all(slots);
+        return result;
+    }
+    if (!prefbar_is_running()) return 0;
+    return prefbar_send_shutdown();
+}
+
 /* ── Main request handler ──────────────────────────────────── */
 
 enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
@@ -802,6 +875,23 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
         } else {
             return send_out_of_memory(conn);
         }
+    } else if (strcmp(url, ROUTE_OVERLAY_CONTROL) == 0) {
+        const char *enabled_text = MHD_lookup_connection_value(conn, MHD_GET_ARGUMENT_KIND, "enabled");
+        if (!enabled_text || (strcmp(enabled_text, "0") && strcmp(enabled_text, "1"))) {
+            const char *body = "{\"ok\":false,\"message\":\"enabled must be 0 or 1\"}";
+            resp = create_buffer_response(strlen(body), (void *)body, MHD_RESPMEM_PERSISTENT);
+            add_response_header(resp, "Content-Type", "application/json");
+            return send_response(conn, MHD_HTTP_BAD_REQUEST, resp);
+        }
+        int enabled = !strcmp(enabled_text, "1");
+        int rc = prefbar_set_enabled(enabled);
+        pldmgr_log("[PLDMGR] In-game overlay %s request: %s\n",
+                   enabled ? "start" : "stop", rc == 0 ? "SUCCESS" : "FAILED");
+        const char *body = rc == 0 ? "{\"ok\":true}" : "{\"ok\":false,\"message\":\"PrefBar start/stop failed\"}";
+        resp = create_buffer_response(strlen(body), (void *)body, MHD_RESPMEM_PERSISTENT);
+        add_response_header(resp, "Content-Type", "application/json");
+        add_response_header(resp, "Cache-Control", "no-store");
+        return send_response(conn, rc == 0 ? MHD_HTTP_OK : MHD_HTTP_INTERNAL_SERVER_ERROR, resp);
     } else if (strcmp(url, ROUTE_PROCESS_KILL) == 0) {
         const char *pid_str = MHD_lookup_connection_value(conn, MHD_GET_ARGUMENT_KIND, "pid");
         if (!pid_str) {
