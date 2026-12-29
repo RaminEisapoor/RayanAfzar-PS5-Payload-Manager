@@ -24,6 +24,11 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
       - name: Download verified ELF build
         uses: actions/download-artifact@v4
         with:
@@ -31,11 +36,14 @@ jobs:
           path: release
 
       - name: Verify ELF and create checksum
+        id: verify
         run: |
           set -euo pipefail
           test -s release/pldmgr.elf
           file release/pldmgr.elf | grep -q ELF
-          VERSION="$(sed -n 's/^#define MENU_VERSION "\\([0-9.]*\\)"/\\1/p' include/pldmgr.h)"
+          VERSION="$(awk -F '"' '/#define MENU_VERSION/ {print $2; exit}' include/pldmgr.h)"
+          test -n "$VERSION"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           test -n "$VERSION"
           cd release
           sha256sum pldmgr.elf > pldmgr.elf.sha256
@@ -46,6 +54,7 @@ jobs:
           INPUT_TAG: ${{ inputs.tag }}
           EVENT_NAME: ${{ github.event_name }}
           REF_NAME: ${{ github.ref_name }}
+          VERSION: ${{ steps.verify.outputs.version }}
           TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
@@ -55,6 +64,7 @@ jobs:
             TAG="$REF_NAME"
           fi
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$TAG" = "v$VERSION"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$TARGET_SHA" --title "RAYAN AFZAR $TAG" --generate-notes
           fi
