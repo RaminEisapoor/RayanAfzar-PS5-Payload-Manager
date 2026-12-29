@@ -170,7 +170,10 @@ int is_pldmgr_official_source(const char *url) {
     if (!url) return 0;
     size_t n = strlen(url);
     while (n && url[n - 1] == '/') n--;
-    return n == strlen(REPOSITORY_SOURCE_URL) && !strncmp(url, REPOSITORY_SOURCE_URL, n);
+    return (n == strlen(REPOSITORY_SOURCE_URL) && !strncmp(url, REPOSITORY_SOURCE_URL, n)) ||
+           (n == strlen("https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json") &&
+            !strncmp(url, "https://itsplk.github.io/ps5-payloads-mirror/payloads_v2.json", n)) ||
+           (n == strlen(LEGACY_REPOSITORY_SOURCE_URL) && !strncmp(url, LEGACY_REPOSITORY_SOURCE_URL, n));
 }
 
 int is_legacy_official_repo_url(const char *url) {
