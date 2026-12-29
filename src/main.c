@@ -68,7 +68,7 @@ static void apply_default_fan_profile(void) {
     SlotMeta *slots = NULL;
     size_t count = 0;
     if (slot_list_all(&slots, &count) != 0) {
-        pldmgr_log("[PLDMGR] Could not inspect installed fan profiles.\\n");
+        pldmgr_log("[PLDMGR] Could not inspect installed fan profiles.\n");
         return;
     }
     const char *profile = "RAYAN-AFZAR-fan_target_t85c.elf";
@@ -76,14 +76,14 @@ static void apply_default_fan_profile(void) {
     for (size_t i = 0; i < count; i++) {
         if (strcmp(slots[i].filename, profile) == 0) {
             found = 1;
-            pldmgr_log("[PLDMGR] Applying default automatic fan target (85°C).\\n");
+            pldmgr_log("[PLDMGR] Applying default automatic fan target (85°C).\n");
             if (ps5_launch_elf(slots[i].payload_path) != 0)
-                pldmgr_log("[PLDMGR] Automatic fan profile launch failed.\\n");
+                pldmgr_log("[PLDMGR] Automatic fan profile launch failed.\n");
             break;
         }
     }
     if (!found)
-        pldmgr_log("[PLDMGR] Default fan profile is not installed; keeping stock fan target.\\n");
+        pldmgr_log("[PLDMGR] Default fan profile is not installed; keeping stock fan target.\n");
     slot_free_all(slots);
 }
 
@@ -100,7 +100,7 @@ static void ensure_system_monitor_running(void) {
     SlotMeta *slots = NULL;
     size_t count = 0;
     if (slot_list_all(&slots, &count) != 0) {
-        pldmgr_log("[PLDMGR] Could not inspect bundled System Monitor.\\n");
+        pldmgr_log("[PLDMGR] Could not inspect bundled System Monitor.\n");
         return;
     }
 
@@ -108,14 +108,14 @@ static void ensure_system_monitor_running(void) {
     for (size_t i = 0; i < count; i++) {
         if (!strcmp(slots[i].filename, "RAYAN-AFZAR-ps5-exporter.elf")) {
             found = 1;
-            pldmgr_log("[PLDMGR] Starting built-in PS5 System Monitor.\\n");
+            pldmgr_log("[PLDMGR] Starting built-in PS5 System Monitor.\n");
             if (ps5_launch_elf(slots[i].payload_path) != 0)
-                pldmgr_log("[PLDMGR] System Monitor auto-start failed; will retry.\\n");
+                pldmgr_log("[PLDMGR] System Monitor auto-start failed; will retry.\n");
             break;
         }
     }
     if (!found)
-        pldmgr_log("[PLDMGR] Bundled System Monitor is not present in storage.\\n");
+        pldmgr_log("[PLDMGR] Bundled System Monitor is not present in storage.\n");
     slot_free_all(slots);
 }
 
