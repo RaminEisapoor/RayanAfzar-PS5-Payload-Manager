@@ -54,7 +54,7 @@ import GameMonitorView from './components/views/GameMonitorView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
-const CURRENT_MANAGER_VERSION = '0.7.1'
+const CURRENT_MANAGER_VERSION = '0.8.0'
 const OFFICIAL_MANAGER_SOURCE = 'https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/payloads_v2.json'
 
 function App() {
@@ -267,6 +267,7 @@ function App() {
   const [metricsUpdatedAt, setMetricsUpdatedAt] = useState(null)
   const [metricsOnline, setMetricsOnline] = useState(false)
   const [runningProcesses, setRunningProcesses] = useState([])
+  const [overlayBusy, setOverlayBusy] = useState(false)
   const [fanTargetSelection, setFanTargetSelection] = useState('80')
 
   useEffect(() => {
@@ -380,6 +381,8 @@ function App() {
 
     return list
   }, [items, usbPayloads])
+
+  const overlayRunning = runningProcesses.some((process) => process?.name === "PrefBar.elf")
 
   const managerUpdateEntry = useMemo(() => {
     if (repositoryError) return null
@@ -598,6 +601,26 @@ function App() {
       addToast(e.message || t("app.toasts.upload_failed", "Upload failed"), "error")
     }
     setTimeout(() => setDownloadModal({ show: false }), 800)
+  }
+
+
+  const handleOverlayToggle = async () => {
+    if (overlayBusy) return
+    setOverlayBusy(true)
+    try {
+      const response = await mutationFetch('/overlay_control?enabled=' + (overlayRunning ? '0' : '1'))
+      const result = await response.json().catch(() => null)
+      if (!response.ok || !result?.ok) throw new Error(result?.message || "Overlay control failed")
+      addToast(overlayRunning
+        ? t("app.overlay.stopped", "نمایشگر داخل بازی خاموش شد")
+        : t("app.overlay.started", "درخواست روشن‌کردن نمایشگر ارسال شد"))
+      const processes = await api('/processes_list')
+      if (Array.isArray(processes?.processes)) setRunningProcesses(processes.processes)
+    } catch (error) {
+      addToast(error.message || t("app.overlay.failed", "کنترل نمایشگر ناموفق بود"), "error")
+    } finally {
+      setOverlayBusy(false)
+    }
   }
 
   const handleInstall = async (p, sourceId, repoUrl, options = {}) => {
@@ -1261,6 +1284,18 @@ function App() {
                       <Star className={cn("w-6 h-6", isFavoriteEditMode && "fill-yellow-400")} />
                     </button>
                   </div>
+                </div>
+                <div className="mb-6 rounded-2xl border border-orange-500/30 bg-orange-500/[0.07] p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 text-orange-300 font-bold">
+                      <span>{t("app.overlay.title", "نمایشگر واقعی داخل بازی")}</span>
+                    </div>
+                    <p className="mt-2 text-sm text-zinc-300">{t("app.overlay.description", "نمایش FPS، دما، CPU/GPU، RAM/VRAM و فن روی تصویر بازی؛ پس از نصب بدون اینترنت کار می‌کند.")}</p>
+                    <p className="mt-1 text-xs text-zinc-500">{overlayRunning ? t("app.overlay.status_on", "وضعیت: روشن") : t("app.overlay.status_off", "وضعیت: خاموش — پیش‌فرض")}</p>
+                  </div>
+                  <button type="button" onClick={handleOverlayToggle} disabled={overlayBusy} className={overlayRunning ? "shrink-0 rounded-xl bg-zinc-700 hover:bg-zinc-600 disabled:opacity-50 px-6 py-3 text-white font-extrabold transition-colors" : "shrink-0 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-6 py-3 text-white font-extrabold transition-colors"}>
+                    {overlayBusy ? t("app.overlay.working", "در حال اجرا...") : overlayRunning ? t("app.overlay.stop", "خاموش کردن نمایشگر") : t("app.overlay.start", "روشن کردن نمایشگر")}
+                  </button>
                 </div>
                 {managerUpdateEntry && !isManageMode && !isFavoriteEditMode && (
                   <div className="mb-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/[0.07] p-5 md:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
