@@ -386,7 +386,7 @@ function App() {
     const entry = findRepoEntryById('pldmgr', OFFICIAL_MANAGER_SOURCE)
     if (!entry || !entry.version || compareVersions(entry.version, CURRENT_MANAGER_VERSION) <= 0) return null
     return entry
-  }, [findRepoEntryById, repositoryError, sources])
+  }, [findRepoEntryById, repositoryError])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
