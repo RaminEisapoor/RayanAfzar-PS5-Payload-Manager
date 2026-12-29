@@ -13,6 +13,7 @@
 
 #include "assets_bundle_nanodns.h"
 #include "assets_bundle_monitor.h"
+#include "assets_bundle_prefbar.h"
 #include "assets_bundle_fan_65.h"
 #include "assets_bundle_fan_70.h"
 #include "assets_bundle_fan_75.h"
@@ -81,6 +82,7 @@ int bundled_services_install(void) {
     static const BundledService services[] = {
         {"RAYAN-AFZAR-nanodns.elf", assets_bundle_nanodns, assets_bundle_nanodns_len},
         {"RAYAN-AFZAR-ps5-exporter.elf", assets_bundle_monitor, assets_bundle_monitor_len},
+        {"RAYAN-AFZAR-PrefBar.elf", assets_bundle_prefbar, assets_bundle_prefbar_len},
         {"RAYAN-AFZAR-fan_target_t65c.elf", assets_bundle_fan_65, assets_bundle_fan_65_len},
         {"RAYAN-AFZAR-fan_target_t70c.elf", assets_bundle_fan_70, assets_bundle_fan_70_len},
         {"RAYAN-AFZAR-fan_target_t75c.elf", assets_bundle_fan_75, assets_bundle_fan_75_len},
