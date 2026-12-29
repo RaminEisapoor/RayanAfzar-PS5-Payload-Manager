@@ -54,21 +54,27 @@ import GameMonitorView from './components/views/GameMonitorView'
 import { useHistoryNavigation, getRouteFromHash } from './hooks/useHistoryNavigation'
 
 let toastSeq = 0
-const CURRENT_MANAGER_VERSION = '0.8.0'
+const CURRENT_MANAGER_VERSION = '0.8.1'
 const OFFICIAL_MANAGER_SOURCE = 'https://raw.githubusercontent.com/RaminEisapoor/RayanAfzar-PS5-Payload-Manager/main/catalog/payloads_v2.json'
 
 function App() {
   const { t } = useTranslation();
   const { getRepoEntry, findRepoEntryById, fetchRemote, clearCache, sources, error: repositoryError } = useRepository()
-  // Retry the official catalog when connectivity returns; updates remain optional offline.
+  const [isInternetOnline, setIsInternetOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false)
+  // Retry the official catalog when connectivity returns; update cards are hidden offline.
   useEffect(() => {
     const refreshWhenOnline = () => {
-      if (typeof navigator === 'undefined' || navigator.onLine !== false) fetchRemote(false)
+      const online = typeof navigator === 'undefined' || navigator.onLine !== false
+      setIsInternetOnline(online)
+      if (online) fetchRemote(false)
     }
+    const markOffline = () => setIsInternetOnline(false)
     window.addEventListener('online', refreshWhenOnline)
+    window.addEventListener('offline', markOffline)
     const timer = setInterval(refreshWhenOnline, 300000)
     return () => {
       window.removeEventListener('online', refreshWhenOnline)
+      window.removeEventListener('offline', markOffline)
       clearInterval(timer)
     }
   }, [fetchRemote])
@@ -385,11 +391,11 @@ function App() {
   const overlayRunning = runningProcesses.some((process) => process?.name === "PrefBar.elf")
 
   const managerUpdateEntry = useMemo(() => {
-    if (repositoryError) return null
+    if (!isInternetOnline || repositoryError) return null
     const entry = findRepoEntryById('pldmgr', OFFICIAL_MANAGER_SOURCE)
     if (!entry || !entry.version || compareVersions(entry.version, CURRENT_MANAGER_VERSION) <= 0) return null
     return entry
-  }, [findRepoEntryById, repositoryError])
+  }, [findRepoEntryById, repositoryError, isInternetOnline])
 
   const payloadRetryRef = useRef(null)
   const appAliveRef = useRef(false)
