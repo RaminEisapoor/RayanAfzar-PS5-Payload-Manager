@@ -43,21 +43,21 @@ function MetricCard({ title, value, unit, icon: Icon, available }) {
 
 export default function GameMonitorView({ metrics, online, updatedAt }) {
   const [prefs, setPrefs] = useState(readPrefs)
-  const values = metrics?.values || {}
+  const values = metrics?.values
   const samples = metrics?.labels?.ps5_temperature_celsius || []
   const cpuTemp = samples.find(item => item.sensor === 'cpu')?.value
   const socSamples = samples.filter(item => item.sensor?.startsWith('soc')).map(item => item.value)
   const socTemp = socSamples.length ? Math.max(...socSamples) : null
 
   const readings = useMemo(() => ({
-    fps: { value: values.ps5_fps, unit: 'FPS' },
+    fps: { value: values?.ps5_fps, unit: 'FPS' },
     cpuTemp: { value: cpuTemp, unit: '°C', format: v => Math.round(v) },
     socTemp: { value: socTemp, unit: '°C', format: v => Math.round(v) },
-    fan: { value: values.ps5_fan_duty_ratio, unit: '%', format: v => Math.round(v * 100) },
-    cpuClock: { value: values.ps5_cpu_frequency_hertz, unit: 'GHz', format: v => (v / 1e9).toFixed(2) },
-    cpuUsage: { value: values.ps5_cpu_usage_ratio, unit: '%', format: v => Math.round(v * 100) },
-    gpuUsage: { value: values.ps5_gpu_usage_ratio, unit: '%', format: v => Math.round(v * 100) },
-    ram: { value: values.ps5_memory_used_bytes, unit: 'GB', format: v => (v / 1073741824).toFixed(1) },
+    fan: { value: values?.ps5_fan_duty_ratio, unit: '%', format: v => Math.round(v * 100) },
+    cpuClock: { value: values?.ps5_cpu_frequency_hertz, unit: 'GHz', format: v => (v / 1e9).toFixed(2) },
+    cpuUsage: { value: values?.ps5_cpu_usage_ratio, unit: '%', format: v => Math.round(v * 100) },
+    gpuUsage: { value: values?.ps5_gpu_usage_ratio, unit: '%', format: v => Math.round(v * 100) },
+    ram: { value: values?.ps5_memory_used_bytes, unit: 'GB', format: v => (v / 1073741824).toFixed(1) },
   }), [values, cpuTemp, socTemp])
 
   const save = next => {
