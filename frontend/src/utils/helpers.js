@@ -50,6 +50,9 @@ export const isSystemPayload = (filename) => {
   const name = filename.split('/').pop().toLowerCase();
   return (
     name.startsWith('pldmgr') ||
+    name.startsWith('rayan-afzar-prefbar') ||
+    name.startsWith('rayan-afzar-ps5-exporter') ||
+    name.startsWith('rayan-afzar-fan_target') ||
     name.includes('payload-manager') ||
     name.includes('payload_manager') ||
     name.includes('payload manager') ||
