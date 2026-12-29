@@ -2,7 +2,7 @@
 
 ## PrefBar
 
-This release bundles the unmodified PrefBar v0.4.2 PS5 payload as an offline component.
+This release builds PrefBar v0.4.2 from source and bundles it as an offline component, with one small local security patch.
 
 - Project: https://github.com/X1NONs/PrefBar
 - Source tag: https://github.com/X1NONs/PrefBar/tree/v0.4.2
