@@ -1,4 +1,15 @@
 {
+  "app.overlay.title": "In-game performance overlay",
+  "app.overlay.description": "Show FPS, temperatures, CPU/GPU, RAM/VRAM and fan telemetry over games; works offline after installation.",
+  "app.overlay.status_on": "Status: On",
+  "app.overlay.status_off": "Status: Off — default",
+  "app.overlay.start": "Turn overlay on",
+  "app.overlay.stop": "Turn overlay off",
+  "app.overlay.working": "Working...",
+  "app.overlay.started": "Overlay start request sent",
+  "app.overlay.stopped": "In-game overlay stopped",
+  "app.overlay.failed": "Overlay control failed",
+
   "app.update.title": "Payload Manager update",
   "app.update.available": "Version {{version}} is available from the official RAYAN AFZAR repository.",
   "app.update.note": "Connect to the internet to download and install; the update applies on the next launch.",
