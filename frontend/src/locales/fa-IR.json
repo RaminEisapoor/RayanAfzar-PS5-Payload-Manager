@@ -1,4 +1,9 @@
 {
+  "app.update.title": "به‌روزرسانی مدیر پیلود",
+  "app.update.available": "نسخه {{version}} از مخزن رسمی RAYAN AFZAR در دسترس است.",
+  "app.update.note": "برای دانلود و نصب به اینترنت متصل شوید؛ به‌روزرسانی در اجرای بعدی اعمال می‌شود.",
+  "app.update.button": "به‌روزرسانی",
+  "app.update.installing": "در حال به‌روزرسانی...",
   "app.toasts.self_update_downloaded": "به‌روزرسانی دانلود شد — در اجرای بعدی اعمال می‌شود",
   "app.toasts.sequence_aborted": "اجرا متوقف شد",
   "app.toasts.launch_failed": "اجرا با خطا مواجه شد",
