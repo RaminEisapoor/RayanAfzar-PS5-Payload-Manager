@@ -125,6 +125,7 @@ function App() {
     localStorage.setItem('sidebarExpanded', JSON.stringify(sidebarExpanded))
   }, [sidebarExpanded])
   const [autoloadStatus, setAutoloadStatus] = useState(null)
+  const [autoloadStatusReady, setAutoloadStatusReady] = useState(false)
   const [logs, setLogs] = useState([])
   const [payloads, setPayloads] = useState([])
   const [config, setConfig] = useState({})
@@ -404,14 +405,19 @@ function App() {
     const data = await api('/list_payloads')
     if (!appAliveRef.current) return
     if (data?.items || data?.payloads) {
-      const rawItems = data.items || []
+      // Bundled support ELFs are internal implementation details, not user-installed payloads.
+      // Keep them staged for internal features, but omit them from the visible inventory.
+      const allItems = data.items || []
+      const hiddenBundledPaths = new Set(allItems.filter(item => item?.origin === 'bundled').map(item => item.path).filter(Boolean))
+      const rawItems = allItems.filter(item => item?.origin !== 'bundled')
       setItems(rawItems)
       setSelfUpdate(data.self || null)
 
       const rawUsb = data.usb || (data.payloads ? data.payloads.filter(p => p.startsWith('/mnt/usb')) : [])
       setUsbPayloads(rawUsb)
 
-      const sorted = [...(data.payloads || [])].sort((a, b) => {
+      const visiblePayloadPaths = (data.payloads || []).filter(path => !hiddenBundledPaths.has(path))
+      const sorted = [...visiblePayloadPaths].sort((a, b) => {
         const aIsUsb = a.startsWith('/mnt/usb')
         const bIsUsb = b.startsWith('/mnt/usb')
         if (aIsUsb && !bIsUsb) return 1
@@ -778,6 +784,7 @@ function App() {
           const data = await res.json()
           if (controller.aborted) return
           setAutoloadStatus(data)
+          setAutoloadStatusReady(true)
 
           // Poll as long as autoload is active (remaining >= 0), including DONE state
           // Only stop when remaining goes negative (after /autoload_clear is called)
@@ -806,6 +813,19 @@ function App() {
           <div className="text-7xl font-light text-zinc-400 mb-12 font-mono">:(</div>
           <h1 className="text-2xl font-bold mb-4 text-zinc-300">{t("app.offline.title", "Payload Manager is not running...")}</h1>
           <p className="text-lg text-zinc-400 leading-relaxed">{t("app.offline.message_1", "Please ensure you have loaded")} <strong>pldmgr.elf</strong> {t("app.offline.message_2", "on your PS5 before launching this application.")}</p>
+        </div>
+      </div>
+    )
+  }
+
+  // Wait for the first backend status response so an active autoload never flashes the dashboard.
+  if (!autoloadStatusReady) {
+    return (
+      <div className="min-h-screen min-h-[100dvh] ps5-bg text-zinc-100 font-ps5 flex items-center justify-center p-6">
+        <div className="text-center">
+          <LogoIcon className="w-16 h-16 mx-auto mb-5" />
+          <div className="text-xs tracking-[0.35em] text-cyan-300/70">RAYAN AFZAR</div>
+          <div className="mt-3 text-sm text-zinc-400">در حال آماده‌سازی Payload Manager…</div>
         </div>
       </div>
     )
