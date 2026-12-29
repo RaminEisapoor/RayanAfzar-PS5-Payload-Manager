@@ -61,6 +61,32 @@ static void stop_http_daemon(struct MHD_Daemon *daemon) {
     MHD_stop_daemon(daemon);
 }
 
+/* Apply the conservative 85°C automatic fan target at manager startup.
+ * fan_target is a one-shot profile: it updates the PS5 thermal controller
+ * target and exits; it does not pin the fan to a fixed RPM. */
+static void apply_default_fan_profile(void) {
+    SlotMeta *slots = NULL;
+    size_t count = 0;
+    if (slot_list_all(&slots, &count) != 0) {
+        pldmgr_log("[PLDMGR] Could not inspect installed fan profiles.\\n");
+        return;
+    }
+    const char *profile = "RAYAN-AFZAR-fan_target_t85c.elf";
+    int found = 0;
+    for (size_t i = 0; i < count; i++) {
+        if (strcmp(slots[i].filename, profile) == 0) {
+            found = 1;
+            pldmgr_log("[PLDMGR] Applying default automatic fan target (85°C).\\n");
+            if (ps5_launch_elf(slots[i].payload_path) != 0)
+                pldmgr_log("[PLDMGR] Automatic fan profile launch failed.\\n");
+            break;
+        }
+    }
+    if (!found)
+        pldmgr_log("[PLDMGR] Default fan profile is not installed; keeping stock fan target.\\n");
+    slot_free_all(slots);
+}
+
 int main(int argc, char *argv[]) {
     struct MHD_Daemon *daemon;
     unsigned short port = DEFAULT_PORT;
@@ -117,6 +143,11 @@ int main(int argc, char *argv[]) {
     /* Read startup config */
     PldmgrConfig cfg;
     config_read(&cfg);
+
+    /* The default is enabled; users can disable startup fan-profile application
+     * from Settings without touching the PS5's stock thermal controller. */
+    if (cfg.auto_fan_control)
+        apply_default_fan_profile();
 
     /* Install app if requested */
     if (cfg.auto_install_app) {
