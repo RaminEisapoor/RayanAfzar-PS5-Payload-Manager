@@ -11,6 +11,7 @@ on:
       - "Makefile"
       - "Dockerfile.sdk"
       - "build_deps.sh"
+      - ".github/workflows/release-ps5-elf.yml"
   workflow_dispatch:
     inputs:
       tag:
@@ -75,10 +76,6 @@ jobs:
           fi
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           test "$TAG" = "v$VERSION"
-          if [ "$EVENT_NAME" = "push" ] && [ "$REF_NAME" = "main" ] && gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; increment MENU_VERSION before publishing new code."
-            exit 1
-          fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$TARGET_SHA" --title "RAYAN AFZAR $TAG" --generate-notes
           fi
