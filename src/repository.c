@@ -496,6 +496,96 @@ int repository_bootstrap_self_update_from_usb(void) {
 }
 
 
+/* Promote a manager ELF uploaded by an older manager as an ordinary payload.
+ * The first execution then persists it at the legacy loader's canonical path. */
+int repository_promote_installed_manager(void) {
+    SlotMeta *slots = NULL;
+    size_t count = 0;
+    if (slot_list_all(&slots, &count) != 0) return -1;
+
+    char chosen[1024] = "";
+    char chosen_version[64] = "";
+    for (size_t i = 0; i < count; i++) {
+        if (!is_pldmgr_name(slots[i].filename) || !slots[i].payload_path[0]) continue;
+        char path[1024], version[64];
+        if (slot_validate_payload_path(slots[i].payload_path, path, sizeof(path))) continue;
+        int fd = open(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+        if (fd < 0) continue;
+        int valid = repository_self_update_version_fd(fd, version, sizeof(version));
+        close(fd);
+        if (valid || slot_version_compare(version, MENU_VERSION) < 0) continue;
+        if (!chosen[0] || slot_version_compare(version, chosen_version) > 0) {
+            snprintf(chosen, sizeof(chosen), "%s", path);
+            snprintf(chosen_version, sizeof(chosen_version), "%s", version);
+        }
+    }
+    slot_free_all(slots);
+    if (!chosen[0]) return 0;
+
+    char folder[768], temp_path[1024], canonical_path[1024];
+    snprintf(folder, sizeof(folder), "%s/pldmgr", PAYLOADS_STORAGE_DIR);
+    if (mkdir(PAYLOADS_STORAGE_DIR, 0755) && errno != EEXIST) return -1;
+    if (mkdir(folder, 0755) && errno != EEXIST) return -1;
+    snprintf(temp_path, sizeof(temp_path), "%s/.pldmgr-promote.tmp", folder);
+    snprintf(canonical_path, sizeof(canonical_path), "%s/pldmgr.elf", folder);
+
+    int source_fd = open(chosen, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    if (source_fd < 0) return -1;
+    int target_fd = open(temp_path, O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0755);
+    if (target_fd < 0) { close(source_fd); return -1; }
+    char buffer[16384];
+    int failed = 0;
+    for (;;) {
+        ssize_t n = read(source_fd, buffer, sizeof(buffer));
+        if (n == 0) break;
+        if (n < 0) { if (errno == EINTR) continue; failed = 1; break; }
+        ssize_t off = 0;
+        while (off < n) {
+            ssize_t w = write(target_fd, buffer + off, (size_t)(n - off));
+            if (w < 0 && errno == EINTR) continue;
+            if (w <= 0) { failed = 1; break; }
+            off += w;
+        }
+        if (failed) break;
+    }
+    if (!failed && fsync(target_fd)) failed = 1;
+    close(source_fd);
+    if (close(target_fd)) failed = 1;
+    if (failed) { unlink(temp_path); return -1; }
+
+    int verify_fd = open(temp_path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    char verify_version[64] = "";
+    int invalid = verify_fd < 0 ||
+        repository_self_update_version_fd(verify_fd, verify_version, sizeof(verify_version)) ||
+        strcmp(verify_version, chosen_version);
+    if (verify_fd >= 0) close(verify_fd);
+    if (invalid || rename(temp_path, canonical_path)) {
+        unlink(temp_path);
+        return -1;
+    }
+
+    int dir_fd = open(folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    if (dir_fd >= 0) {
+        fsync(dir_fd);
+        int scan_fd = dup(dir_fd);
+        DIR *d = scan_fd >= 0 ? fdopendir(scan_fd) : NULL;
+        if (!d && scan_fd >= 0) close(scan_fd);
+        struct dirent *entry;
+        while (d && (entry = readdir(d))) {
+            if (!strcmp(entry->d_name, "pldmgr.elf") || !is_pldmgr_name(entry->d_name)) continue;
+            const char *ext = strrchr(entry->d_name, '.');
+            if (ext && (!strcasecmp(ext, ".elf") || !strcasecmp(ext, ".bin") ||
+                        !strcasecmp(ext, ".json")))
+                unlinkat(dir_fd, entry->d_name, 0);
+        }
+        if (d) closedir(d);
+        fsync(dir_fd);
+        close(dir_fd);
+    }
+    pldmgr_log("[PLDMGR] First-run promotion installed v%s as %s.\\n", chosen_version, canonical_path);
+    return 1;
+}
+
 /* Install any validated RAYAN AFZAR manager ELF as the canonical boot target.
  * The loader used by older installations expects /data/pldmgr/payloads/pldmgr/pldmgr.elf.
  * Publish by rename first (atomic on the same filesystem), then remove stale manager
