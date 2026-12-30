@@ -586,6 +586,76 @@ int repository_promote_installed_manager(void) {
     return 1;
 }
 
+
+/* Keep only the validated canonical boot image and the newest validated
+ * versioned handoff image. Remove stale files from this manager-owned folder.
+ * Never clean unless the canonical image is a valid manager ELF. */
+int repository_cleanup_manager_directory(void) {
+    const char *folder = PAYLOADS_STORAGE_DIR "/pldmgr";
+    int dir_fd = open(folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
+    if (dir_fd < 0) return -1;
+
+    int canonical_fd = openat(dir_fd, "pldmgr.elf", O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    char canonical_version[64] = "";
+    int canonical_valid = canonical_fd >= 0 &&
+        repository_self_update_version_fd(canonical_fd, canonical_version, sizeof(canonical_version)) == 0;
+    if (canonical_fd >= 0) close(canonical_fd);
+    if (!canonical_valid) {
+        pldmgr_log("[PLDMGR] Manager cleanup skipped: canonical pldmgr.elf is missing or invalid.\\n");
+        close(dir_fd);
+        return -1;
+    }
+
+    /* Find the best valid versioned handoff image, if present. */
+    char keep_versioned[NAME_MAX + 1] = "";
+    char best_version[64] = "";
+    int scan_fd = dup(dir_fd);
+    DIR *d = scan_fd >= 0 ? fdopendir(scan_fd) : NULL;
+    if (!d && scan_fd >= 0) close(scan_fd);
+    struct dirent *entry;
+    while (d && (entry = readdir(d))) {
+        if (strncmp(entry->d_name, "pldmgr_v", 8)) continue;
+        size_t len = strlen(entry->d_name);
+        if (len < 13 || strcasecmp(entry->d_name + len - 4, ".elf")) continue;
+        int fd = openat(dir_fd, entry->d_name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+        if (fd < 0) continue;
+        char candidate[64];
+        int valid = repository_self_update_version_fd(fd, candidate, sizeof(candidate)) == 0;
+        close(fd);
+        if (valid && (!best_version[0] || slot_version_compare(candidate, best_version) > 0)) {
+            snprintf(best_version, sizeof(best_version), "%s", candidate);
+            snprintf(keep_versioned, sizeof(keep_versioned), "%s", entry->d_name);
+        }
+    }
+    if (d) closedir(d);
+
+    /* Re-scan and remove every other file/symlink. Directories are left intact
+     * rather than recursively deleting unknown user data. */
+    scan_fd = dup(dir_fd);
+    d = scan_fd >= 0 ? fdopendir(scan_fd) : NULL;
+    if (!d && scan_fd >= 0) close(scan_fd);
+    while (d && (entry = readdir(d))) {
+        if (!strcmp(entry->d_name, ".") || !strcmp(entry->d_name, "..") ||
+            !strcmp(entry->d_name, "pldmgr.elf") ||
+            (keep_versioned[0] && !strcmp(entry->d_name, keep_versioned))) continue;
+        struct stat st;
+        if (fstatat(dir_fd, entry->d_name, &st, AT_SYMLINK_NOFOLLOW) != 0) continue;
+        if (S_ISDIR(st.st_mode)) {
+            if (unlinkat(dir_fd, entry->d_name, AT_REMOVEDIR) != 0 && errno != ENOTEMPTY)
+                pldmgr_log("[PLDMGR] Could not remove old manager subdirectory: %s\\n", entry->d_name);
+        } else if (unlinkat(dir_fd, entry->d_name, 0) != 0) {
+            pldmgr_log("[PLDMGR] Could not remove old manager file: %s\\n", entry->d_name);
+        }
+    }
+    if (d) closedir(d);
+    int sync_result = fsync(dir_fd);
+    close(dir_fd);
+    pldmgr_log("[PLDMGR] Manager directory cleaned; kept pldmgr.elf%s%s.\\n",
+               keep_versioned[0] ? " and " : "",
+               keep_versioned[0] ? keep_versioned : "");
+    return sync_result ? -1 : 0;
+}
+
 /* Detect the manager by its embedded ELF signature/version marker, not its filename. */
 int repository_is_self_update_file(const char *part_path) {
     if (!part_path) return 0;
