@@ -157,6 +157,10 @@ int main(int argc, char *argv[]) {
     else if (promotion_result < 0)
         pldmgr_log("[PLDMGR] First-run manager promotion failed; keeping existing boot payload.\\n");
 
+    /* Clean stale files only after a valid canonical manager image exists. */
+    if (repository_cleanup_manager_directory() != 0)
+        pldmgr_log("[PLDMGR] Manager directory cleanup skipped or incomplete.\\n");
+
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
     int bootstrap_result = repository_bootstrap_self_update_from_usb();
