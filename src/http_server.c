@@ -705,10 +705,12 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                 char msg[256] = "";
                 char out_slot[128];
                 int commit_result;
-                if (is_pldmgr_name(status->filename)) {
+                /* Identify manager uploads by their embedded ELF/version marker, not
+                 * by the browser-supplied filename. This also accepts renamed uploads. */
+                if (repository_is_self_update_file(status->temp_path)) {
                     commit_result = repository_stage_local_self_update(status->temp_path);
                     if (commit_result != 0)
-                        snprintf(msg, sizeof(msg), "Manager replacement requires a valid RAYAN AFZAR manager ELF");
+                        snprintf(msg, sizeof(msg), "Manager replacement requires a valid, compatible RAYAN AFZAR manager ELF");
                 } else {
                     commit_result = payload_mgr_import_to_storage_mode(status->filename, status->temp_path,
                                                                         status->mode, "web_upload", "",
