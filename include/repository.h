@@ -35,7 +35,9 @@ int repository_check_self_update(char *out_path, size_t size, char *version, siz
 /* Stage /mnt/usbN/pldmgr.elf on first launch so the bundled boot manager hands off to it next time. */
 int repository_bootstrap_self_update_from_usb(void);
 int repository_install_self_update(const RepoPayload *entry, const char *source_url, const char *part_path);
-/* Validate and stage a same-origin local manager ELF for startup handoff. */
+/* Detect a manager ELF from its embedded signature, independent of upload filename. */
+int repository_is_self_update_file(const char *part_path);
+/* Validate and stage a local manager ELF for startup handoff and canonical loader path. */
 int repository_stage_local_self_update(const char *part_path);
 /* Promote a manager ELF uploaded as a normal payload on its first execution. */
 int repository_promote_installed_manager(void);
