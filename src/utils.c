@@ -159,7 +159,8 @@ int is_pldmgr_name(const char *name) {
     if (!name || !*name) return 0;
     const char *base = strrchr(name, '/');
     base = base ? base + 1 : name;
-    return (strncasecmp(base, "pldmgr", 6) == 0 ||
+    /* Accept prefixed upload names such as RA-pldmgr.elf as manager files too. */
+    return (strcasestr(base, "pldmgr") != NULL ||
             strncasecmp(base, "payload-manager", 15) == 0 ||
             strncasecmp(base, "payload_manager", 15) == 0 ||
             strncasecmp(base, "payload manager", 15) == 0 ||
