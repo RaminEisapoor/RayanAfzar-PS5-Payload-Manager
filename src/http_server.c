@@ -708,7 +708,7 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                 if (is_pldmgr_name(status->filename)) {
                     commit_result = repository_stage_local_self_update(status->temp_path);
                     if (commit_result != 0)
-                        snprintf(msg, sizeof(msg), "Manager update must be a valid ELF newer than " MENU_VERSION);
+                        snprintf(msg, sizeof(msg), "Manager replacement requires a valid RAYAN AFZAR manager ELF");
                 } else {
                     commit_result = payload_mgr_import_to_storage_mode(status->filename, status->temp_path,
                                                                         status->mode, "web_upload", "",
