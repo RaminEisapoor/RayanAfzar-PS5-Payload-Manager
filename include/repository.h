@@ -41,6 +41,8 @@ int repository_is_self_update_file(const char *part_path);
 int repository_stage_local_self_update(const char *part_path);
 /* Promote a manager ELF uploaded as a normal payload on its first execution. */
 int repository_promote_installed_manager(void);
+/* Remove stale contents after validating the canonical manager boot image. */
+int repository_cleanup_manager_directory(void);
 int download_to_file_limited(const char *url, const char *out_path, size_t limit);
 
 /* Download a URL to a local file. Returns 0 on success, -1 on failure. */
