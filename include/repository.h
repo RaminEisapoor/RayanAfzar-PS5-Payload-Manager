@@ -37,6 +37,8 @@ int repository_bootstrap_self_update_from_usb(void);
 int repository_install_self_update(const RepoPayload *entry, const char *source_url, const char *part_path);
 /* Validate and stage a same-origin local manager ELF for startup handoff. */
 int repository_stage_local_self_update(const char *part_path);
+/* Promote a manager ELF uploaded as a normal payload on its first execution. */
+int repository_promote_installed_manager(void);
 int download_to_file_limited(const char *url, const char *out_path, size_t limit);
 
 /* Download a URL to a local file. Returns 0 on success, -1 on failure. */
