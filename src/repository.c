@@ -769,6 +769,8 @@ int repository_stage_local_self_update(const char *part_path) {
     if (fsync(dir_fd))
         pldmgr_log("[PLDMGR] Manager update cleanup sync failed.\\n");
     close(dir_fd);
+    if (!copy_failed && repository_cleanup_manager_directory() != 0)
+        pldmgr_log("[PLDMGR] Post-upload manager cleanup was incomplete.\\n");
     pldmgr_log("[PLDMGR] Uploaded manager v%s staged as %s and pldmgr.elf for startup handoff.\\n", version, filename);
 
 local_done:
