@@ -601,9 +601,13 @@ int repository_stage_local_self_update(const char *part_path) {
     int fd = open(part_path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
     if (fd < 0) return -1;
     char version[64];
-    int invalid = repository_self_update_version_fd(fd, version, sizeof(version));
+    int invalid = repository_self_update_version_fd(fd, version, sizeof(version)) ||
+        slot_version_compare(version, MENU_VERSION) <= 0;
     close(fd);
-    if (invalid) return -1;
+    if (invalid) {
+        pldmgr_log("[PLDMGR] Rejected uploaded manager: invalid ELF or version is not newer than running manager.\\n");
+        return -1;
+    }
 
     pthread_mutex_lock(&self_update_mutex);
     int result = -1;
@@ -614,35 +618,43 @@ int repository_stage_local_self_update(const char *part_path) {
     int dir_fd = open(folder, O_RDONLY | O_DIRECTORY | O_NOFOLLOW);
     if (dir_fd < 0) goto local_done;
 
-    /* Replace the exact file used by the legacy loader, independent of old version. */
-    if (renameat(AT_FDCWD, part_path, dir_fd, "pldmgr.elf")) {
+    /* Match upstream self-update layout: publish a versioned ELF in the
+     * dedicated manager directory. Startup discovers it and hands off to it. */
+    const char *v = version + (version[0] == 'v' || version[0] == 'V');
+    char filename[128];
+    int n = snprintf(filename, sizeof(filename), "pldmgr_v%s.elf", v);
+    if (n < 0 || (size_t)n >= sizeof(filename)) {
+        close(dir_fd);
+        goto local_done;
+    }
+
+    if (renameat(AT_FDCWD, part_path, dir_fd, filename)) {
         close(dir_fd);
         goto local_done;
     }
     result = 0;
     if (fsync(dir_fd))
-        pldmgr_log("[PLDMGR] Canonical manager installed; directory sync failed.\\n");
+        pldmgr_log("[PLDMGR] Versioned manager published; directory sync failed.\\n");
 
+    /* Remove only obsolete manager images, matching upstream cleanup policy. */
     int scan_fd = dup(dir_fd);
     DIR *d = scan_fd >= 0 ? fdopendir(scan_fd) : NULL;
     if (!d && scan_fd >= 0) close(scan_fd);
     struct dirent *file;
     while (d && (file = readdir(d))) {
-        /* This directory is reserved exclusively for the manager boot image.
-         * Keep the newly published canonical image and remove every other ELF,
-         * regardless of its historical filename or version. */
-        if (!strcasecmp(file->d_name, "pldmgr.elf")) continue;
+        if (!strcmp(file->d_name, filename)) continue;
         const char *ext = strrchr(file->d_name, '.');
-        if (ext && !strcasecmp(ext, ".elf")) {
+        if (is_pldmgr_name(file->d_name) && ext &&
+            (!strcasecmp(ext, ".elf") || !strcasecmp(ext, ".bin"))) {
             if (unlinkat(dir_fd, file->d_name, 0))
-                pldmgr_log("[PLDMGR] Could not remove old ELF from manager directory: %s\\n", file->d_name);
+                pldmgr_log("[PLDMGR] Could not remove previous manager image: %s\\n", file->d_name);
         }
     }
     if (d) closedir(d);
     if (fsync(dir_fd))
-        pldmgr_log("[PLDMGR] Manager cleanup sync failed.\\n");
+        pldmgr_log("[PLDMGR] Manager update cleanup sync failed.\\n");
     close(dir_fd);
-    pldmgr_log("[PLDMGR] Installed manager v%s as canonical pldmgr.elf; stale versions removed.\\n", version);
+    pldmgr_log("[PLDMGR] Uploaded manager v%s staged as %s for startup handoff.\\n", version, filename);
 
 local_done:
     pthread_mutex_unlock(&self_update_mutex);
