@@ -586,10 +586,19 @@ int repository_promote_installed_manager(void) {
     return 1;
 }
 
-/* Install any validated RAYAN AFZAR manager ELF as the canonical boot target.
- * The loader used by older installations expects /data/pldmgr/payloads/pldmgr/pldmgr.elf.
- * Publish by rename first (atomic on the same filesystem), then remove stale manager
- * ELF/metadata siblings without touching user payloads or manager configuration. */
+/* Detect the manager by its embedded ELF signature/version marker, not its filename. */
+int repository_is_self_update_file(const char *part_path) {
+    if (!part_path) return 0;
+    int fd = open(part_path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    if (fd < 0) return 0;
+    char version[64];
+    int valid = repository_self_update_version_fd(fd, version, sizeof(version)) == 0;
+    close(fd);
+    return valid;
+}
+
+/* Install a validated manager ELF using both the versioned handoff filename and
+ * the legacy canonical filename expected by older/factory loaders. */
 int repository_stage_local_self_update(const char *part_path) {
     if (!part_path) return -1;
     char expected_prefix[768];
@@ -602,7 +611,7 @@ int repository_stage_local_self_update(const char *part_path) {
     if (fd < 0) return -1;
     char version[64];
     int invalid = repository_self_update_version_fd(fd, version, sizeof(version)) ||
-        slot_version_compare(version, MENU_VERSION) <= 0;
+        slot_version_compare(version, MENU_VERSION) < 0;
     close(fd);
     if (invalid) {
         pldmgr_log("[PLDMGR] Rejected uploaded manager: invalid ELF or version is not newer than running manager.\\n");
@@ -636,13 +645,48 @@ int repository_stage_local_self_update(const char *part_path) {
     if (fsync(dir_fd))
         pldmgr_log("[PLDMGR] Versioned manager published; directory sync failed.\\n");
 
-    /* Remove only obsolete manager images, matching upstream cleanup policy. */
+    /* Mirror the validated versioned image to the legacy loader's canonical
+     * pldmgr.elf name. Publish via a temporary sibling and atomic rename. */
+    int source_fd = openat(dir_fd, filename, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
+    int canonical_fd = openat(dir_fd, ".pldmgr-canonical.tmp",
+                              O_WRONLY | O_CREAT | O_TRUNC | O_NOFOLLOW, 0755);
+    int copy_failed = source_fd < 0 || canonical_fd < 0;
+    char copy_buffer[16384];
+    while (!copy_failed) {
+        ssize_t got = read(source_fd, copy_buffer, sizeof(copy_buffer));
+        if (got == 0) break;
+        if (got < 0) {
+            if (errno == EINTR) continue;
+            copy_failed = 1;
+            break;
+        }
+        ssize_t offset = 0;
+        while (offset < got) {
+            ssize_t wrote = write(canonical_fd, copy_buffer + offset, (size_t)(got - offset));
+            if (wrote < 0 && errno == EINTR) continue;
+            if (wrote <= 0) { copy_failed = 1; break; }
+            offset += wrote;
+        }
+    }
+    if (!copy_failed && fsync(canonical_fd)) copy_failed = 1;
+    if (source_fd >= 0) close(source_fd);
+    if (canonical_fd >= 0 && close(canonical_fd)) copy_failed = 1;
+    if (!copy_failed && renameat(dir_fd, ".pldmgr-canonical.tmp", dir_fd, "pldmgr.elf"))
+        copy_failed = 1;
+    if (copy_failed) {
+        unlinkat(dir_fd, ".pldmgr-canonical.tmp", 0);
+        pldmgr_log("[PLDMGR] Versioned update staged, but canonical pldmgr.elf publication failed.\\n");
+    } else {
+        pldmgr_log("[PLDMGR] Canonical loader image published as pldmgr.elf.\\n");
+    }
+
+    /* Remove only obsolete manager images; preserve both active boot targets. */
     int scan_fd = dup(dir_fd);
     DIR *d = scan_fd >= 0 ? fdopendir(scan_fd) : NULL;
     if (!d && scan_fd >= 0) close(scan_fd);
     struct dirent *file;
     while (d && (file = readdir(d))) {
-        if (!strcmp(file->d_name, filename)) continue;
+        if (!strcmp(file->d_name, filename) || !strcmp(file->d_name, "pldmgr.elf")) continue;
         const char *ext = strrchr(file->d_name, '.');
         if (is_pldmgr_name(file->d_name) && ext &&
             (!strcasecmp(ext, ".elf") || !strcasecmp(ext, ".bin"))) {
@@ -654,7 +698,7 @@ int repository_stage_local_self_update(const char *part_path) {
     if (fsync(dir_fd))
         pldmgr_log("[PLDMGR] Manager update cleanup sync failed.\\n");
     close(dir_fd);
-    pldmgr_log("[PLDMGR] Uploaded manager v%s staged as %s for startup handoff.\\n", version, filename);
+    pldmgr_log("[PLDMGR] Uploaded manager v%s staged as %s and pldmgr.elf for startup handoff.\\n", version, filename);
 
 local_done:
     pthread_mutex_unlock(&self_update_mutex);
