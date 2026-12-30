@@ -149,6 +149,14 @@ int main(int argc, char *argv[]) {
     if (bundled_services_install() != 0)
         pldmgr_log("[PLDMGR] One or more bundled services could not be staged.\n");
 
+    /* If an older manager imported this ELF as an ordinary payload, promote it
+     * now that the new manager has been executed once. */
+    int promotion_result = repository_promote_installed_manager();
+    if (promotion_result > 0)
+        pldmgr_log("[PLDMGR] This manager is now installed as the canonical boot payload.\\n");
+    else if (promotion_result < 0)
+        pldmgr_log("[PLDMGR] First-run manager promotion failed; keeping existing boot payload.\\n");
+
     /* The loader transfer may encounter a closed socket before services start. */
     signal(SIGPIPE, SIG_IGN);
     int bootstrap_result = repository_bootstrap_self_update_from_usb();
