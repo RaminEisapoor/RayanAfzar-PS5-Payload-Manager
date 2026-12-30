@@ -628,13 +628,14 @@ int repository_stage_local_self_update(const char *part_path) {
     if (!d && scan_fd >= 0) close(scan_fd);
     struct dirent *file;
     while (d && (file = readdir(d))) {
+        /* This directory is reserved exclusively for the manager boot image.
+         * Keep the newly published canonical image and remove every other ELF,
+         * regardless of its historical filename or version. */
         if (!strcasecmp(file->d_name, "pldmgr.elf")) continue;
-        if (!is_pldmgr_name(file->d_name)) continue;
         const char *ext = strrchr(file->d_name, '.');
-        if (ext && (!strcasecmp(ext, ".elf") || !strcasecmp(ext, ".bin") ||
-                    !strcasecmp(ext, ".json"))) {
+        if (ext && !strcasecmp(ext, ".elf")) {
             if (unlinkat(dir_fd, file->d_name, 0))
-                pldmgr_log("[PLDMGR] Could not remove previous manager file: %s\\n", file->d_name);
+                pldmgr_log("[PLDMGR] Could not remove old ELF from manager directory: %s\\n", file->d_name);
         }
     }
     if (d) closedir(d);
